@@ -1,0 +1,12 @@
+{
+  "_comment": "Live source URLs for the SoundScout pipeline. Obtained from a real web search; used by scripts/live_research.py via SeededSearch when the direct search backend (DuckDuckGo) is blocked for this host's IP. Edit freely.",
+  "results": [
+    {"title": "UK Bass Vol.3: The Complete Bundle - Shadow Samples", "url": "https://shadowsamples.com/products/uk-bass-vol-3-the-complete-bundle", "snippet": "UK Bass sample pack, 1100+ samples, Serum presets, project files. $49."},
+    {"title": "UK Bass Pack - 900+ Hamdi Inspired Samples & Serum Presets - Rocket Powered Sound", "url": "https://rocketpoweredsound.com/products/uk-bass", "snippet": "UK Bass pack inspired by Hamdi, Sikdope, Nubass. 967 files."},
+    {"title": "PRISM - UK Bass Serum 2 Presets & Sample Pack - Stickz", "url": "https://stickz.co/prism/", "snippet": "UK Bass producer pack: 1500+ samples, 100 Serum 2 presets. EUR 37."},
+    {"title": "5 Best Free Garage Sample Packs - SoundShockAudio", "url": "https://soundshockaudio.com/free-garage-sample-packs-download/", "snippet": "Roundup of the best free garage sample packs."},
+    {"title": "Quasar - UK Bass Sample Pack - Ghost Syndicate", "url": "https://ghostsyndicate.audio/product/quasar-uk-bass-sample-pack/", "snippet": "Modern UK Bass loops, drums, synths, MIDI. 540+ production files."},
+    {"title": "Free UK Garage Sample Pack - Surge Sounds", "url": "https://surgesounds.com/packs/uk-garage-sample-pack-free", "snippet": "Free UK garage sample pack: 2-step drums, shuffled hats, bass loops. Free."},
+    {"title": "Free UK Garage Samples - Ghost Syndicate", "url": "https://ghostsyndicate.audio/free-samples/garage-samples/", "snippet": "Free UK Garage and Future Garage loops."}
+  ]
+}

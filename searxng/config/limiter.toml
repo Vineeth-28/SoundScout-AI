@@ -1,0 +1,6 @@
+# SearXNG rate-limiter / bot-detection config for the internal instance.
+# The rate limiter itself is disabled in settings.yml (`server.limiter: false`);
+# this file only prevents the "missing config file" warning.
+
+[botdetection.ip_limit]
+link_token = false

@@ -1,0 +1,34 @@
+# SearXNG for SoundScout AI - internal-only search backend.
+#
+# The published port is bound to 127.0.0.1 (loopback) ONLY, so it is reachable
+# by processes on this VPS (i.e. SoundScout AI) but never from the network.
+#
+#   cd /opt/soundscout-ai/searxng
+#   docker compose up -d
+#
+# Docs: https://docs.searxng.org/admin/installation-docker
+
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: searxng
+    ports:
+      # 127.0.0.1: bind to loopback only - do NOT change to 0.0.0.0.
+      - "127.0.0.1:${SEARXNG_PORT:-8888}:8080"
+    volumes:
+      - ./config:/etc/searxng:rw
+    environment:
+      - SEARXNG_BASE_URL=${SEARXNG_BASE_URL:-http://127.0.0.1:8888/}
+      - SEARXNG_SECRET_KEY=${SEARXNG_SECRET_KEY}
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+        max-file: "1"
+    restart: unless-stopped

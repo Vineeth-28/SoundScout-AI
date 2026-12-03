@@ -1,0 +1,27 @@
+# SearXNG settings for SoundScout AI (internal instance).
+# Merged on top of the image defaults via use_default_settings.
+use_default_settings: true
+
+general:
+  instance_name: "SoundScout AI Search"
+  enable_metrics: false
+  # Required by a few engines (wikipedia/wikidata/osm) to register.
+  contact_url: "https://127.0.0.1/"
+
+server:
+  # Bound to loopback by docker-compose; never publicly exposed.
+  base_url: "http://127.0.0.1:8888/"
+  secret_key: "CHANGE_ME_put_a_long_random_string_here"
+  # No rate limiting / bot detection for internal programmatic access.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  # Enable the JSON API so SoundScout AI can query programmatically.
+  formats:
+    - html
+    - json

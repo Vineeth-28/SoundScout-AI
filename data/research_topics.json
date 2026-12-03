@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "comment": "Configurable topic strategy for SoundScout AI. Edit this file to change research targets without touching the pipeline. Each genre/resource type has a short 'query' fragment (combined into the search query) and 'keywords' (used for relevance scoring). 'category' defaults to the genre name when a genre is present, otherwise the resource type name.",
+  "defaults": {
+    "rounds": 3,
+    "duration_minutes": 15,
+    "max_results": 12,
+    "max_pages": 8,
+    "max_findings": 5,
+    "default_genres": ["UK Garage", "UK Bass", "Dubstep"],
+    "default_resource_type": "Sample Packs"
+  },
+  "genres": {
+    "UK Garage": {
+      "query": "UK garage",
+      "keywords": ["uk garage", "2-step", "speed garage", "garage", "swing"]
+    },
+    "UK Bass": {
+      "query": "UK bass",
+      "keywords": ["uk bass", "bassline", "bass music", "bass house"]
+    },
+    "Dubstep": {
+      "query": "dubstep",
+      "keywords": ["dubstep", "brostep", "140 bpm", "half-time"]
+    },
+    "Riddim": {
+      "query": "riddim",
+      "keywords": ["riddim", "riddim dubstep", "wobble", "growl"]
+    },
+    "Trap": {
+      "query": "trap",
+      "keywords": ["trap", "808", "hi-hat", "trap beat"]
+    },
+    "Baile Funk": {
+      "query": "baile funk",
+      "keywords": ["baile funk", "funk carioca", "brazilian funk", "favela"]
+    }
+  },
+  "resource_types": {
+    "Sample Packs": {
+      "query": "sample pack",
+      "keywords": ["sample pack", "loops", "wav", "one shot"]
+    },
+    "Raw Audio Samples": {
+      "query": "raw audio samples",
+      "keywords": ["raw samples", "wav samples", "one shot samples", "audio samples"]
+    },
+    "One-Shots": {
+      "query": "one shot samples",
+      "keywords": ["one shot", "one-shot", "oneshot", "single hit", "hits"]
+    },
+    "FX": {
+      "query": "fx risers transitions samples",
+      "keywords": ["fx", "riser", "transition", "sweep", "impact", "foley"]
+    },
+    "Analog Bass Samples": {
+      "query": "analog bass samples",
+      "keywords": ["analog bass", "analogue bass", "sub bass", "reese"]
+    },
+    "Gritty Bass Samples": {
+      "query": "gritty bass samples",
+      "keywords": ["gritty bass", "distorted bass", "dirty bass", "gritty"]
+    },
+    "Growl Bass": {
+      "query": "growl bass",
+      "keywords": ["growl bass", "growl", "growl sound design"]
+    },
+    "Wobble Bass": {
+      "query": "wobble bass",
+      "keywords": ["wobble bass", "wobble", "lfo bass", "modulated bass"]
+    },
+    "Sub & Reese Bass": {
+      "query": "sub bass reese samples",
+      "keywords": ["sub bass", "reese", "reese bass", "808 bass", "sub"]
+    },
+    "Drum Loops & Percussion": {
+      "query": "drum loops percussion samples",
+      "keywords": ["drum loop", "drum loops", "percussion", "drum kit", "breaks", "top loop"]
+    },
+    "Wet / Unprocessed Sounds": {
+      "query": "wet unprocessed sounds",
+      "keywords": ["wet samples", "unprocessed", "dry samples", "raw sounds"]
+    },
+    "Serum Presets": {
+      "query": "Serum presets",
+      "keywords": ["serum preset", "serum", "xfer serum", "fxp"]
+    },
+    "Synth Presets": {
+      "query": "synth presets",
+      "keywords": ["synth preset", "presets", "massive", "sylenth1", "vital"]
+    },
+    "Plugins": {
+      "query": "VST plugin",
+      "keywords": ["vst", "plugin", "au plugin", "effect plugin", "free plugin"]
+    },
+    "Sound Design Tutorials": {
+      "query": "sound design tutorial",
+      "keywords": ["tutorial", "sound design", "how to", "course"]
+    },
+    "Producer Resources": {
+      "query": "producer resources",
+      "keywords": ["producer", "resources", "samples", "presets", "tools"]
+    }
+  }
+}
