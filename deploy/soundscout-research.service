@@ -1,0 +1,17 @@
+[Unit]
+Description=SoundScout AI scheduled research (daily 15m / Saturday 60m)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/soundscout-ai
+EnvironmentFile=/opt/soundscout-ai/.env
+Environment=TZ=Asia/Kolkata
+# No duration/rounds here: scheduled_research.py picks the plan by weekday
+# (15 minutes Mon-Fri & Sun; a single 1-hour session on Saturday that replaces
+# the 15-minute one). The weekly API budget guard is always on.
+ExecStart=/opt/soundscout-ai/.venv/bin/python /opt/soundscout-ai/scripts/scheduled_research.py
+# Midnight -> 09:00 IST is 9h; allow that much before systemd gives up.
+TimeoutStartSec=32400
+Nice=10

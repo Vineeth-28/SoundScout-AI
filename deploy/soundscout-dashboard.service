@@ -1,0 +1,17 @@
+[Unit]
+Description=SoundScout AI Dashboard (Flask)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/soundscout-ai
+EnvironmentFile=/opt/soundscout-ai/.env
+Environment=DASHBOARD_PORT=8000
+Environment=DASHBOARD_HOST=127.0.0.1
+ExecStart=/opt/soundscout-ai/.venv/bin/python /opt/soundscout-ai/scripts/dashboard_server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=SoundScout AI weekly report timer (Sunday 09:00 IST)
+
+[Timer]
+# Fires every Sunday at 09:00 IST. Persistent=true runs a missed job once the
+# machine is back up (e.g. after a reboot), never more than once.
+OnCalendar=Sun *-*-* 09:00:00 Asia/Kolkata
+Persistent=true
+Unit=soundscout-weekly.service
+
+[Install]
+WantedBy=timers.target
