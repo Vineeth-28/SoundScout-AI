@@ -70,7 +70,7 @@ See **[docs/SETUP.md](docs/SETUP.md)** for the full local setup and
 | [PROJECT_OVERVIEW](docs/PROJECT_OVERVIEW.md) | Purpose, feature inventory, implementation status |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | System architecture, data flow, Mermaid diagrams |
 | [TECH_STACK](docs/TECH_STACK.md) | Every technology and dependency |
-| [API_REFERENCE](docs/API_REFERENCE.md) | All 29 HTTP endpoints |
+| [API_REFERENCE](docs/API_REFERENCE.md) | All 30 HTTP endpoints |
 | [API_INTEGRATIONS](docs/API_INTEGRATIONS.md) | External services and their cost/failure handling |
 | [DASHBOARD_FEATURES](docs/DASHBOARD_FEATURES.md) | Every dashboard view |
 | [RESEARCH_ENGINE](docs/RESEARCH_ENGINE.md) | Discovery, ranking, dedupe, scheduling, budget |

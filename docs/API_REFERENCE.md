@@ -116,6 +116,18 @@ Serves a generated report file from `reports/`. **Auth:** required.
 
 ## Bookmarks
 
+### `GET /api/freesound`
+In-app Freesound search (free / CC-licensed sounds). Read-only: links Freesound's
+own preview MP3s and sound pages; nothing is downloaded, proxied or stored.
+**Params:** `q` (search text), `limit` (default 12, capped 50).
+**Response (configured):** `{"configured": true, "query": "...", "results": [
+{"id","name","username","duration","license","license_url","preview","page","tags"}],
+"count": N}`.
+**Response (no key):** `{"configured": false, "results": [], "count": 0, "message": "..."}`
+— no error, so the UI degrades cleanly.
+**Errors:** `502` when Freesound rejects the key (401), rate-limits (429) or
+fails. **Source:** `app/freesound.py`.
+
 ### `POST /api/bookmark`
 Toggle or set a finding's bookmark flag.
 **Body:** `{"id": N}` or `{"id": N, "bookmarked": true|false}`.
@@ -213,7 +225,7 @@ Requests a cooperative stop of the running session (sets
 
 ## Notes
 
-- **Endpoint count:** 29 routes, verified by `grep -c '@app.route' app/main.py`.
+- **Endpoint count:** 30 routes, verified by `grep -c '@app.route' app/main.py`.
 - Legacy endpoints (`/search`, `/findings`, `/add-finding`, …) exist for
   backwards compatibility and are marked as such in code.
 - No endpoint fabricates data: aggregates over empty tables return zeroes, and

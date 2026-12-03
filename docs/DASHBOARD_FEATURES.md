@@ -36,8 +36,10 @@ reloads.
 - **Natural-language bar** — describe a sound ("raw gritty analog bass for UKG");
   the deterministic interpreter shows parsed signals (genre / type / free /
   keywords) as chips and ranks matches. **No LLM call, no API cost.**
-- **Find free & licensed sounds** — launcher buttons that open **Freesound,
-  Loopmasters, Splice, Looperman** in a new tab with the query pre-filled.
+- **Find free & licensed sounds** — a search box with **Search sounds (in-app)**
+  (a live Freesound search returning playable previews, licence and a link to the
+  sound page) plus launcher buttons that open **Freesound / Loopmasters / Splice /
+  Looperman** in a new tab with the query pre-filled.
 - **Your discoveries** — filtered result list with a collapsible advanced filter
   panel: category, price, verified, date, max price, min relevance, tag, genre,
   sound type, creator, source, bookmarked-only, sort.

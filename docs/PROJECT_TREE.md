@@ -12,6 +12,7 @@ soundscout-ai/
 │   ├── notify.py                 # Notifier: Telegram + SMTP, secret redaction
 │   ├── reports.py                # ReportGenerator → daily/weekly MD + HTML
 │   ├── search.py                 # Deterministic NL interpretation + ranking
+│   ├── freesound.py              # Freesound API client (free/CC sound search)
 │   ├── research_runner.py        # Legacy workflow runner + flock helper
 │   ├── ai/
 │   │   ├── openrouter_client.py  # OpenRouter client, token accounting, budget guard
@@ -48,6 +49,8 @@ soundscout-ai/
 │   ├── research_session.py       # One bounded research session
 │   ├── scheduled_research.py     # Daily/Saturday research + weekly report + digests
 │   ├── radar_scan.py             # Bounded radar scan (no API cost)
+│   ├── rescore_findings.py       # Recompute quality_score from stored evidence
+│   ├── freesound_setup.py        # status / set-key / test for the Freesound key
 │   ├── fetch_splice_trends.py    # Capture a Splice chart snapshot
 │   ├── telegram_setup.py         # status/set-token/set-chat-id/detect/test
 │   ├── research_topics.py        # Topic-strategy helper

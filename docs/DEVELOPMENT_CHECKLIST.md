@@ -734,3 +734,31 @@ at 390/375.
   again against the pushed tree).
 - **Note:** the pre-existing `Vineeth-28/soundscout` repository is **PUBLIC** and
   empty. Code was **not** pushed there; the brief required a private repo.
+
+## Session 2026-12-04 — production helpers + data quality
+
+Chosen improvements (1 and 2 from the review).
+
+- **In-app Freesound search.** New `app/freesound.py` (search-only client with a
+  TTL cache and licence labelling), `GET /api/freesound`, and
+  `scripts/freesound_setup.py` (`status` / `set-key` via hidden `getpass` /
+  `test`). The Discovery Search page gained a **Search sounds (in-app)** button
+  and result cards with inline audio previews, duration, licence and a link to
+  the sound page. Read-only: previews stream from Freesound; nothing is
+  downloaded, proxied or stored. With no key the endpoint returns
+  `configured: false` and the UI explains how to add one — **no key is required
+  for the rest of the app.** `FREESOUND_API_KEY` added to `.env.example`.
+- **Deterministic quality re-scoring.** `SoundScoutDB.rescore_quality()` +
+  `scripts/rescore_findings.py`. Historical findings had `quality_score = 0`
+  (they predate the intelligence fields); they are now scored with the same
+  evidence-based function, reading only existing columns — no LLM, no cost, no
+  invented metadata. Applied to the live DB: 58 rows changed, average quality
+  **0 → 6.93**; the quality chart/histogram and quality sort now populate.
+  DB backed up first (`backups/soundscout_pre_rescore_*.db.bak`).
+- Docs updated: API_REFERENCE (30 endpoints), ENVIRONMENT_VARIABLES,
+  DASHBOARD_FEATURES, TESTING (22 modules / 279 tests), KNOWN_ISSUES (#8 now
+  resolved for quality; genre/tags deliberately still empty), PROJECT_TREE,
+  CHANGELOG, README.
+
+Verified: **279 tests pass** (offline); live `/api/freesound` degrades cleanly
+without a key; quality histogram on the live DB is 4–6:4, 6–8:54.

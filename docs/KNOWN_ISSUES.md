@@ -49,8 +49,11 @@ reliably would require per-store parsing.
 
 ### 8. Old findings predate music-intelligence scoring
 Rows inserted before the Priority-5 fields existed have empty `genre`,
-`sound_category`, `tags` and `quality_score = 0`. This is intentional — back-filling
-would invent data — but it makes the quality chart and genre filters thin.
+`sound_category` and `tags`. Their **`quality_score` has since been re-computed**
+deterministically from the stored evidence (`scripts/rescore_findings.py`), so
+the quality chart and quality sort now work across the whole catalogue. Genre
+and tags remain empty on those rows deliberately — deriving them would mean
+inventing metadata the source never stated.
 
 ## Technical debt
 

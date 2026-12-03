@@ -74,7 +74,24 @@ The authoritative, detailed log is
 
 ## Unreleased / current state
 
-- Test suite: **267 passing**, 21 modules, fully offline.
+### Production helpers & data quality
+- **In-app Freesound search** (`app/freesound.py`, `GET /api/freesound`,
+  `scripts/freesound_setup.py`). Free/CC-licensed sound search returning
+  Freesound's own preview MP3s, real licence labels and sound-page links;
+  read-only (nothing downloaded, proxied or stored). Requires a free
+  `FREESOUND_API_KEY`; without it the endpoint reports `configured: false` and
+  the UI explains how to add one. In-process TTL cache limits repeat requests.
+- **Deterministic quality re-scoring** (`SoundScoutDB.rescore_quality()`,
+  `scripts/rescore_findings.py`). Historical findings had `quality_score = 0`
+  because they predate the music-intelligence fields. They are now scored with
+  the same evidence-based function the pipeline uses, reading only columns
+  already present — no LLM call, no cost, and nothing inferred. Applied to the
+  live database (58 rows; average quality 0 → 6.93).
+- Dashboard: the sound launcher gained the in-app search button and result cards
+  with inline audio previews.
+
+### Status
+- Test suite: **279 passing**, 22 modules, fully offline.
 - Two systemd timers enabled (daily research, weekly report). No others.
 - Open items are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) — notably:
   Telegram bot commands intentionally not implemented; AI Sound Analyzer is
