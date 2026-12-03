@@ -1,0 +1,56 @@
+# ============================================================
+# SoundScout AI — ignore rules
+# Nothing here is ever committed. Backups and logs can contain
+# plaintext secrets, so they are excluded wholesale.
+# ============================================================
+
+# ---- Secrets (never commit) ----
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+id_rsa*
+searxng/.env
+searxng/config/settings.yml
+
+# ---- Backups (may contain plaintext .env copies) ----
+backups/
+*.db.bak
+*.db.bak-*
+soundscout_pre_*.db.bak
+
+# ---- Runtime data, logs, generated reports ----
+logs/
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+*.sqlite3
+data/budget.json
+reports/*.md
+reports/*.html
+!reports/.gitkeep
+
+# ---- Python ----
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Node / build artefacts ----
+node_modules/
+dist/
+build/
+
+# ---- Editor / OS noise ----
+.DS_Store
+*.swp
+.idea/
+.vscode/

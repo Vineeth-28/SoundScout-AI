@@ -1,0 +1,3 @@
+# SoundScout AI - runtime dependencies
+requests>=2.31,<3
+Flask>=3.0,<4
