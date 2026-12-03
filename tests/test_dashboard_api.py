@@ -377,25 +377,37 @@ class RadarApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/radar").status_code, 401)
 
 
-class FreesoundApiTests(unittest.TestCase):
-    """The endpoint must degrade cleanly when no key is configured."""
+class SoundSitesApiTests(unittest.TestCase):
+    """External sound-search sources endpoint (no API key involved)."""
 
     def setUp(self):
         self.client = main_mod.app.test_client()
-        self._saved = os.environ.pop("FREESOUND_API_KEY", None)
-
-    def tearDown(self):
-        if self._saved is not None:
-            os.environ["FREESOUND_API_KEY"] = self._saved
 
     def test_requires_auth(self):
-        self.assertEqual(self.client.get("/api/freesound").status_code, 401)
+        self.assertEqual(self.client.get("/api/sound-sites").status_code, 401)
 
-    def test_unconfigured_reports_cleanly(self):
-        d = self.client.get("/api/freesound?q=kick", headers=_auth_header()).get_json()
-        self.assertFalse(d["configured"])
-        self.assertEqual(d["results"], [])
-        self.assertIn("FREESOUND_API_KEY", d.get("message", "") or "")
+    def test_lists_sources_and_categories(self):
+        d = self.client.get("/api/sound-sites", headers=_auth_header()).get_json()
+        self.assertEqual(set(d["sites"]), {"freesound", "looperman"})
+        labels = [c["label"] for c in d["categories"]]
+        self.assertIn("UKG", labels)
+        self.assertIn("Growls", labels)
+        self.assertNotIn("urls", d)
+
+    def test_query_preserved_in_urls(self):
+        d = self.client.get("/api/sound-sites?q=uk garage bass",
+                            headers=_auth_header()).get_json()
+        self.assertIn("uk+garage+bass", d["urls"]["freesound"])
+        self.assertIn("uk+garage+bass", d["urls"]["looperman"])
+
+    def test_no_secret_or_key_required(self):
+        saved = os.environ.pop("FREESOUND_API_KEY", None)
+        try:
+            d = self.client.get("/api/sound-sites?q=kick", headers=_auth_header()).get_json()
+            self.assertIn("urls", d)  # works with no key configured at all
+        finally:
+            if saved is not None:
+                os.environ["FREESOUND_API_KEY"] = saved
 
 
 class RescoreTests(unittest.TestCase):

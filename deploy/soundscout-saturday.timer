@@ -1,0 +1,13 @@
+[Unit]
+Description=SoundScout AI Saturday extended research timer (00:00 IST, 1 hour)
+
+[Timer]
+# Saturday only, 00:00 Asia/Kolkata. scheduled_research.py detects Saturday and
+# runs the single extended plan (6 rounds / 60 minutes) INSTEAD of the normal
+# 15-minute session, so the daily and Saturday runs never both happen.
+OnCalendar=Sat *-*-* 00:00:00 Asia/Kolkata
+Persistent=true
+Unit=soundscout-research.service
+
+[Install]
+WantedBy=timers.target

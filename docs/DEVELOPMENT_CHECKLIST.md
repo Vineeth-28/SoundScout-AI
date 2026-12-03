@@ -762,3 +762,52 @@ Chosen improvements (1 and 2 from the review).
 
 Verified: **279 tests pass** (offline); live `/api/freesound` degrades cleanly
 without a key; quality histogram on the live DB is 4–6:4, 6–8:54.
+
+## Session 2026-12-04 — FINAL: simplification, schedule freeze, production freeze
+
+Goal: turn SoundScout into a lightweight, reliable **sound-discovery hub** and
+freeze development.
+
+### Removed
+- **AI Sound Analyzer** view — it was attribute/keyword matching, never real audio
+  DSP. Gone from the UI and nav.
+- **Dashboard views:** Overview (charts/KPIs), old Discovery Search, Sample Pack
+  Intelligence, Weekly Sound Trends, My Sound Library, Radar, Research History,
+  Reports, Settings & Budget. Nav is now **Sounds + Favorites** only.
+- **The whole Freesound API integration:** `app/freesound.py`,
+  `scripts/freesound_setup.py`, `tests/test_freesound.py`, `GET /api/freesound`,
+  and `FREESOUND_API_KEY` from `.env.example`. No key, OAuth, token or credential
+  storage remains.
+- The **overnight Telegram messages** (the 00:00 run is now silent).
+
+### Added / changed
+- `app/sound_sources.py` — Freesound and Looperman URL builders (query preserved
+  and encoded) + the 11 quick-search categories; exposed via
+  `GET /api/sound-sites`. Tested by `tests/test_sound_sources.py`.
+- New minimal UI: search bar, **Search mine**, **Freesound ↗**, **Looperman ↗**,
+  quick-search chips, your discoveries with `Get ↗` and bookmarks, Favorites.
+- `scripts/scheduled_research.py` gained `--digest` (and `--daily`); it sends the
+  **09:00 IST morning digest** summarising the previous run, and the **weekly
+  summary on Sundays** instead. `SoundScoutDB.get_last_run_summary()` feeds it.
+- **Schedule finalised (exactly 3 timers):**
+  | Unit | Fires (Asia/Kolkata) | Job |
+  |---|---|---|
+  | `soundscout-research.timer` | Mon,Tue,Wed,Thu,Fri,Sun 00:00 | 15-min research |
+  | `soundscout-saturday.timer` | Sat 00:00 | 60-min research (replaces the daily run) |
+  | `soundscout-report.timer` | daily 09:00 | morning digest (weekly on Sunday) |
+  `soundscout-weekly.{timer,service}` were **removed** so no duplicate report job
+  exists. Budget cap unchanged at ₹100/week.
+- Fixed a **stuck `research_status`**: a dashboard-triggered session had been left
+  in `Running` since 19:11 UTC; it is `Idle` again (no process was alive).
+
+### Verification
+- **284 tests pass** (offline, ~2s), 22 modules.
+- `systemd-analyze calendar` validated all three OnCalendar expressions.
+- Live: `/api/sound-sites` returns both sites + 11 categories and preserves the
+  query; UI shows exactly 2 nav items and 2 views; 58 discoveries render with
+  working `Get ↗` links.
+- Services: dashboard + Caddy active; DB intact (58 findings, 120 radar items).
+- One-off run scheduled for 02:30 IST today via a **transient** systemd unit (no
+  permanent schedule added).
+
+Development is now **frozen** per the owner's instruction.

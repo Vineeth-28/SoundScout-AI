@@ -1,0 +1,12 @@
+[Unit]
+Description=SoundScout AI morning report timer (09:00 IST)
+
+[Timer]
+# Fires every day at 09:00 Asia/Kolkata. The script itself sends the weekly
+# summary on Sundays and the daily digest otherwise, so one message per morning.
+OnCalendar=*-*-* 09:00:00 Asia/Kolkata
+Persistent=true
+Unit=soundscout-report.service
+
+[Install]
+WantedBy=timers.target

@@ -1,10 +1,11 @@
 [Unit]
-Description=SoundScout AI overnight research timer (midnight IST)
+Description=SoundScout AI daily research timer (Mon-Fri + Sun, 00:00 IST)
 
 [Timer]
-# Fires at 00:00 IST every day. Persistent=true runs a missed job once the
-# machine is back up (e.g. after a reboot), never more than once.
-OnCalendar=*-*-* 00:00:00 Asia/Kolkata
+# Runs every day EXCEPT Saturday, at 00:00 Asia/Kolkata.
+# Saturday has its own 1-hour timer (soundscout-saturday.timer), so the two never
+# overlap and only one research session runs per night.
+OnCalendar=Mon,Tue,Wed,Thu,Fri,Sun *-*-* 00:00:00 Asia/Kolkata
 Persistent=true
 Unit=soundscout-research.service
 

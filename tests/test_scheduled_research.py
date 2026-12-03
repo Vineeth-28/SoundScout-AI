@@ -119,7 +119,8 @@ class SummaryAndWeeklyTests(unittest.TestCase):
     def test_best_discoveries_text_empty(self):
         self.assertIn("No new findings", sr._best_discoveries_text([]))
 
-    def test_daily_notification_includes_best_discoveries(self):
+    def test_night_run_sends_no_notification(self):
+        """The 00:00 research run must be silent (no overnight Telegram message)."""
         sent = []
         fake_gen = mock.MagicMock()
         fake_gen.return_value.generate_daily_report.return_value = ("/tmp/d.md", "/tmp/d.html")
@@ -137,10 +138,25 @@ class SummaryAndWeeklyTests(unittest.TestCase):
              mock.patch.object(sr, "Notifier", fake_notifier):
             rc = sr.run(args)
         self.assertEqual(rc, 0)
+        self.assertEqual(sent, [], "the night run must not notify")
+
+    def test_morning_digest_includes_best_discoveries(self):
+        """The 09:00 digest reports the findings from the previous run."""
+        sent = []
+        fake_notifier = mock.MagicMock()
+        fake_notifier.return_value.send.side_effect = lambda s, b: sent.append((s, b))
+        args = SimpleNamespace(weekly=False, daily=True, summary_top_n=5,
+                               db=os.path.join(self.dir, "t.db"))
+        with mock.patch.object(sr, "SoundScoutDB", side_effect=lambda *a, **k: self._fake_db()), \
+             mock.patch.object(sr, "_report_notifier", return_value=fake_notifier.return_value), \
+             mock.patch.object(sr.ReportGenerator, "_ist_day_bounds", return_value=("a", "b")):
+            rc = sr.run_digest(args)
+        self.assertEqual(rc, 0)
         self.assertTrue(sent)
         subject, body = sent[0]
-        self.assertIn("Best discoveries", body)
+        self.assertIn("New discoveries today", body)
         self.assertIn("Serum Growls", body)
+        self.assertIn("OpenRouter", body)
 
     def test_weekly_mode_generates_report_and_notifies(self):
         sent = []

@@ -61,12 +61,6 @@ Every variable the code reads, what it does, and whether it is required.
 |---|---|---|---|
 | `SEARXNG_URL` | No | `http://127.0.0.1:8888` | Local SearXNG base URL |
 
-## Sound search (optional)
-
-| Variable | Required | Default | Purpose |
-|---|---|---|---|
-| `FREESOUND_API_KEY` | No | — | Enables the in-app free/CC sound search on Discovery Search. Free key from freesound.org. Set via `scripts/freesound_setup.py set-key` (hidden prompt, `.env` written mode 0600). Without it the endpoint reports `configured: false` instead of erroring |
-
 ## Notifications (Telegram chosen; email exists but unused for reports)
 
 | Variable | Required | Default | Purpose |

@@ -1,0 +1,16 @@
+[Unit]
+Description=SoundScout AI morning report (daily digest, 09:00 IST)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/soundscout-ai
+EnvironmentFile=/opt/soundscout-ai/.env
+Environment=TZ=Asia/Kolkata
+# Sends the morning digest summarising the previous night's research run.
+# On Sunday the script sends the weekly summary instead of the daily one, so
+# there is never more than one Telegram message per morning.
+ExecStart=/opt/soundscout-ai/.venv/bin/python /opt/soundscout-ai/scripts/scheduled_research.py --digest
+TimeoutStartSec=900
+Nice=10
