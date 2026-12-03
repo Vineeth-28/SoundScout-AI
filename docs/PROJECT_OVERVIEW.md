@@ -65,7 +65,6 @@ independently confirmed in this audit.
 | Plugin / M4L radar UI | Implemented | `#view-radar` |
 | Sound launcher (Freesound/Loopmasters/Splice/Looperman) | Implemented | `SOUND_SITES` in `app.js` |
 | "Get ↗" official-source button on cards | Implemented | `findingCard` / `radarCard` |
-| AI Sound Analyzer | **Partial** | Attribute/keyword matching only — no audio DSP (no numpy/librosa/ffmpeg installed) |
 | Weekly Sound Trends | **Partial** | Needs ≥2 Splice snapshots before movement comparisons populate |
 
 ### Reporting & ops

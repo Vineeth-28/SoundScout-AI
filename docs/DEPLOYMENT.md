@@ -38,9 +38,9 @@ Installed under `/etc/systemd/system/` (repo mirrors live in `deploy/`):
 |---|---|---|
 | `soundscout-dashboard.service` | simple | Runs `scripts/dashboard_server.py` from `/opt/soundscout-ai` with `EnvironmentFile=.env`; `Restart=on-failure`, `RestartSec=5` |
 | `soundscout-research.service` | oneshot | Runs `scripts/scheduled_research.py`; `TZ=Asia/Kolkata`, `TimeoutStartSec=32400`, `Nice=10` |
-| `soundscout-research.timer` | timer | `OnCalendar=Mon,Tue,Wed,Thu,Fri,Sun *-*-* 00:00:00 Asia/Kolkata`, `Persistent=true` |
-| `soundscout-saturday.timer` | timer | `OnCalendar=Sat *-*-* 00:00:00 Asia/Kolkata`, `Persistent=true` — the 1-hour Saturday session (scheduled_research.py detects Saturday) |
-| `soundscout-report.timer` | timer | `OnCalendar=*-*-* 09:00:00 Asia/Kolkata` — the morning digest; on Sunday the script sends the weekly summary instead |
+| `soundscout-research.timer` | timer | `OnCalendar=*-*-* 00:00:00 Asia/Kolkata`, `Persistent=true` |
+| `soundscout-weekly.service` | oneshot | Runs `scripts/scheduled_research.py --weekly`; `TimeoutStartSec=900` |
+| `soundscout-weekly.timer` | timer | `OnCalendar=Sun *-*-* 09:00:00 Asia/Kolkata`, `Persistent=true` |
 
 All four are currently **enabled**; the two services are `static` (started by
 their timers only). `Persistent=true` means a job missed while the machine was

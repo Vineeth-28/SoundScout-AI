@@ -718,34 +718,6 @@ class SoundScoutDB:
             "sample": [{"id": fid, "from": o, "to": n} for fid, o, n in changes[:10]],
         }
 
-    def get_last_run_summary(self):
-        """Aggregate the most recent research run (for the morning digest).
-
-        Returns None when no run has ever been recorded, so callers can say so
-        honestly rather than reporting a false success.
-        """
-        conn = self._get_connection()
-        conn.row_factory = sqlite3.Row
-        last = conn.execute("SELECT run_id FROM research_runs ORDER BY id DESC LIMIT 1").fetchone()
-        if not last:
-            conn.close()
-            return None
-        rid = last["run_id"]
-        agg = conn.execute(
-            "SELECT MIN(started_at) AS started, MAX(finished_at) AS finished, "
-            "COUNT(*) AS rounds, SUM(findings_accepted) AS accepted, "
-            "SUM(findings_rejected) AS rejected, SUM(findings_duplicate) AS duplicates, "
-            "SUM(errors) AS errors, SUM(queries) AS queries "
-            "FROM research_runs WHERE run_id = ?", (rid,)).fetchone()
-        status_row = conn.execute(
-            "SELECT status FROM research_runs WHERE run_id = ? ORDER BY id DESC LIMIT 1",
-            (rid,)).fetchone()
-        conn.close()
-        out = dict(agg)
-        out["run_id"] = rid
-        out["status"] = status_row["status"] if status_row else "unknown"
-        return out
-
     def count_by_creator(self, limit=20):
         """Return [{creator, count}] for findings with a producer, count desc."""
         conn = self._get_connection()

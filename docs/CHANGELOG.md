@@ -74,30 +74,29 @@ The authoritative, detailed log is
 
 ## Unreleased / current state
 
-### Final simplification (production freeze)
-- **Dashboard reduced to two views:** Sounds (search + Freesound/Looperman launchers
-  + quick-search chips + your discoveries) and Favorites. Removed: Overview charts,
-  old Discovery Search, Sample Pack Intelligence, Weekly Sound Trends, AI Sound
-  Analyzer, My Sound Library, Radar, Research History, Reports, Settings.
-- **Freesound API integration removed entirely** — no key, no OAuth, no token
-  storage. `app/freesound.py`, `scripts/freesound_setup.py` and their tests were
-  deleted; `FREESOUND_API_KEY` is gone from `.env.example`. Freesound and
-  Looperman are now **external search links** (`app/sound_sources.py`,
-  `GET /api/sound-sites`) that open the site in a new tab with the query preserved.
-  No scraping, no download automation.
-- **Schedule finalised:** research runs 00:00 IST daily **except Saturday**;
-  Saturday has its own 00:00 IST 1-hour session that replaces the daily run; a
-  **silent** night run (no Telegram at night); one **09:00 IST** morning digest
-  that summarises the previous run, replaced by a weekly summary on Sundays. The
-  old `soundscout-weekly.*` units were removed so there is exactly one report job.
-- New `--digest` (and `--daily`) mode in `scripts/scheduled_research.py`;
-  `SoundScoutDB.get_last_run_summary()` feeds the digest.
+### Production helpers & data quality
+- **In-app Freesound search** (`app/freesound.py`, `GET /api/freesound`,
+  `scripts/freesound_setup.py`). Free/CC-licensed sound search returning
+  Freesound's own preview MP3s, real licence labels and sound-page links;
+  read-only (nothing downloaded, proxied or stored). Requires a free
+  `FREESOUND_API_KEY`; without it the endpoint reports `configured: false` and
+  the UI explains how to add one. In-process TTL cache limits repeat requests.
+- **Deterministic quality re-scoring** (`SoundScoutDB.rescore_quality()`,
+  `scripts/rescore_findings.py`). Historical findings had `quality_score = 0`
+  because they predate the music-intelligence fields. They are now scored with
+  the same evidence-based function the pipeline uses, reading only columns
+  already present — no LLM call, no cost, and nothing inferred. Applied to the
+  live database (58 rows; average quality 0 → 6.93).
+- Dashboard: the sound launcher gained the in-app search button and result cards
+  with inline audio previews.
 
 ### Status
-- Test suite: **284 passing**, 22 modules, fully offline.
-- Three soundscout timers: research (Mon-Fri+Sun 00:00 IST), saturday (Sat 00:00 IST),
-  report (09:00 IST daily). No others.
-- Open items are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+- Test suite: **279 passing**, 22 modules, fully offline.
+- Two systemd timers enabled (daily research, weekly report). No others.
+- Open items are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) — notably:
+  Telegram bot commands intentionally not implemented; AI Sound Analyzer is
+  attribute-based only; Tailscale-only access not enabled; credential-rotation
+  confirmations are owner actions.
 
 ## Not recorded
 

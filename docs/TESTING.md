@@ -36,7 +36,7 @@
 | Metric | Value |
 |---|---|
 | Test modules | **22** (`tests/test_*.py`) |
-| Tests passing | **284** |
+| Tests passing | **279** |
 | Failures | **0** |
 | Wall time | **~2 seconds** (fully offline) |
 | Warnings | 437 (predominantly `datetime.utcnow()` deprecation notices from stdlib usage) |
@@ -49,8 +49,8 @@ live verification performed after each change.
 
 | Module | Covers |
 |---|---|
-| `test_sound_sources.py` | External sound-search URL building: Freesound/Looperman URLs, query preservation, encoding of special characters, empty query, unknown-site rejection, the quick-search categories, and that no API key/secret is involved |
-| `test_dashboard_api.py` | Dashboard JSON API incl. auth (401), findings, NL search, trends, **library CRUD**, **radar endpoints + watchlist + developers**, `top_creators`, **`/api/sound-sites` (sources, categories, query preservation)**, **quality re-scoring (dry-run + idempotent apply)** |
+| `test_freesound.py` | Freesound client: licence labels, response shaping, caching, 401/429/5xx and invalid-JSON handling, empty query, token never leaked to callers |
+| `test_dashboard_api.py` | Dashboard JSON API incl. auth (401), findings, NL search, trends, **library CRUD**, **radar endpoints + watchlist + developers**, `top_creators`, **`/api/freesound` unconfigured path**, **quality re-scoring (dry-run + idempotent apply)** |
 | `test_radar.py` | Radar source denylist (`is_denied` / `is_fetchable` / `is_priority`), deterministic parsing (formats/OS/price/discount/version/status/category/genre), `clean_name`, `detect_article`, relevance scoring, offline discovery with fake searcher/extractor, dedupe + update detection, filters (kind/status/free/genre/category/q/since/articles), watchlist + update alerts, stats, digest text, and the offline kill-switch |
 | `test_search_nl.py` | NL interpretation, ranking, the signal gate, new resource types |
 | `test_search.py` | Search-backend behaviour |

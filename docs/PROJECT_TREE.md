@@ -12,8 +12,7 @@ soundscout-ai/
 │   ├── notify.py                 # Notifier: Telegram + SMTP, secret redaction
 │   ├── reports.py                # ReportGenerator → daily/weekly MD + HTML
 │   ├── search.py                 # Deterministic NL interpretation + ranking
-│   ├── sound_sources.py          # Freesound / Looperman URL builders (no API key)
-│   ├── freesound.py              # REMOVED (API-key client deleted in the final simplification)
+│   ├── freesound.py              # Freesound API client (free/CC sound search)
 │   ├── research_runner.py        # Legacy workflow runner + flock helper
 │   ├── ai/
 │   │   ├── openrouter_client.py  # OpenRouter client, token accounting, budget guard
@@ -65,10 +64,9 @@ soundscout-ai/
 ├── deploy/                       # systemd units (mirrors of /etc/systemd/system)
 │   ├── soundscout-dashboard.service
 │   ├── soundscout-research.service
-│   ├── soundscout-research.timer  # Mon-Fri + Sun 00:00 IST
-│   ├── soundscout-saturday.timer  # Sat 00:00 IST (1-hour session)
-│   ├── soundscout-report.service  # morning digest (--digest)
-│   └── soundscout-report.timer    # 09:00 IST daily (weekly summary on Sunday)
+│   ├── soundscout-research.timer
+│   ├── soundscout-weekly.service
+│   └── soundscout-weekly.timer
 │
 ├── data/                         # Configuration (committed except budget.json)
 │   ├── research_topics.json      # Genres × resource types + keywords

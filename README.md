@@ -13,14 +13,16 @@ Built for: **UK Garage · UK Bass · Dubstep · Riddim · Trap · Baile Funk.**
 
 ## What it does
 
-| Feature | Description |
+| Area | Summary |
 |---|---|
-| **Sound discovery** | A two-view dashboard: search your discoveries, or jump to Freesound / Looperman with your query preserved |
-| **Quick searches** | Bass · Growls · Reese · Wobble · UKG · Dubstep · Riddim · One Shots · FX · Drum Loops · Analog Synths |
-| **Favorites** | Bookmark discoveries; open the original source page with one click (`Get ↗`) |
-| **Daily research** | Bounded automated discovery (15 min weekdays, 60 min Saturday) over a local SearXNG instance |
-| **AI classification** | OpenRouter turns raw results into structured fields, under a hard ₹100/week cap |
-| **Morning digest** | One Telegram report at 09:00 IST summarising the previous run (weekly summary on Sundays) |
+| **Discovery engine** | Multi-round research sessions over a local SearXNG instance, with URL verification, relevance scoring and de-duplication against the database. |
+| **AI layer** | OpenRouter LLM calls classify and score each raw result into structured music-intelligence fields (genre, sound category, tags, licence, price, quality). |
+| **Plugin Radar** | Discovers new/updated/upcoming VST·AU plugins and official discounts from official and authorised sources only. |
+| **Max for Live Radar** | The same pipeline for Max for Live devices for Ableton Live. |
+| **Weekly Sound Trends** | Official Splice "Trending" chart snapshots with rank movement, plus a keyword-matched genre spotlight. |
+| **Dashboard** | Single-page dark UI (11 views) with live research progress, filters, bookmarks, a personal sound library and a cost-free natural-language search. |
+| **Reporting** | Daily + weekly digests delivered by **Telegram only**, including a hard weekly API-budget line. |
+| **Budget guard** | Hard ₹100/week cap enforced in code; research stops until the weekly reset. |
 
 ## Technology at a glance
 

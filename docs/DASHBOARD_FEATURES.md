@@ -1,83 +1,110 @@
-# Dashboard
+# Dashboard Features
 
-A deliberately small, two-view discovery dashboard. Single page
-(`app/templates/index.html`) + `app/static/js/app.js` + `app/static/css/style.css`.
-No framework, no build step, no bundler.
+Single-page application: `app/templates/index.html` + `app/static/js/app.js` +
+`app/static/css/style.css`. No framework, no build step. Navigation is
+hash-routed (`navigate(name)`) and each view declares a loader in `VIEW_LOADERS`;
+only the active `<section class="view-panel">` is displayed, and the page never
+reloads.
 
-SoundScout is a **discovery and search hub**, not a downloader. It finds sounds
-and opens the original site so you preview and download there yourself.
+## Layout & navigation
 
-## Navigation
-
-| Item | Purpose |
+| Region | Behaviour |
 |---|---|
-| **Sounds** | The home view: search your discoveries, jump to Freesound / Looperman, quick-search chips |
-| **Favorites** | Everything you've bookmarked |
+| **Sidebar** | 10 sections with inline-SVG icons. Fixed on desktop, off-canvas (with scrim) below 1024px |
+| **Top bar** | Global search, live status pill, budget pill, "Find Me a Sound", settings shortcut |
+| **Right rail** | ≥1440px only: live research status + recently bookmarked |
+| **Bottom nav** | <680px: Home · Search · Packs · Faves · More |
+| **Responsive** | Verified with no horizontal overflow at 1920/1440/1280/1024/768/390/375 |
 
-That is the entire navigation. The sidebar collapses off-canvas below 1024px and
-is replaced by a two-item bottom bar below 680px.
+## Views
 
-## Sounds view
+### 1. Overview
+- **8 KPIs:** total, new today, this week, saved packs, bookmarked, avg quality,
+  weekly spend, remaining budget.
+- **Live research card:** state badge, progress bar, round/category/phase,
+  discovered/saved/errors, and a collapsible "More details" block
+  (searches, sources, duplicates, rejected, started, elapsed, schedule, topic).
+- **Three charts:** genre distribution, quality distribution (0–10), research
+  activity (last 30 days) — lightweight inline SVG.
+- **Top creators** + **Recently discovered (latest 5)**.
+- **Start research:** configurable rounds / duration / results-per-round /
+  pages-per-round plus genre and resource-type chip selection, with
+  **Start** / **Stop** controls.
+- **New discoveries (today)** list.
 
-1. **Search & preview card**
-   - A search box for a term (e.g. *reese bass*, *riddim growl*, *uk garage*).
-   - **Search mine** — searches your own discovery catalogue.
-   - **Freesound ↗** — opens `freesound.org/search/?q=<query>` in a new tab.
-   - **Looperman ↗** — opens `looperman.com/loops/search?query=<query>` in a new tab.
-     The query is always preserved and URL-encoded.
-   - **Quick-search chips:** Bass · Growls · Reese · Wobble · UKG · Dubstep ·
-     Riddim · One Shots · FX · Drum Loops · Analog Synths. A chip fills the search
-     box and runs your local search, so you can then hit Freesound or Looperman.
-   - A status line shows your total discoveries and the weekly API spend.
-2. **Your discoveries** — your catalogue, newest first, with a **Get ↗** button on
-   every card that opens the original source page, and a ☆ bookmark toggle.
+### 2. Discovery Search
+- **Natural-language bar** — describe a sound ("raw gritty analog bass for UKG");
+  the deterministic interpreter shows parsed signals (genre / type / free /
+  keywords) as chips and ranks matches. **No LLM call, no API cost.**
+- **Find free & licensed sounds** — a search box with **Search sounds (in-app)**
+  (a live Freesound search returning playable previews, licence and a link to the
+  sound page) plus launcher buttons that open **Freesound / Loopmasters / Splice /
+  Looperman** in a new tab with the query pre-filled.
+- **Your discoveries** — filtered result list with a collapsible advanced filter
+  panel: category, price, verified, date, max price, min relevance, tag, genre,
+  sound type, creator, source, bookmarked-only, sort.
+- **Cards** carry genre colour, tags, meta (rel/qual/free/price/formats/samples/
+  producer/licence), a **Get ↗** button (opens the official source) and
+  ☆ bookmark + ＋ library controls.
 
-## Favorites view
+### 3. Sample Pack Intelligence
+Searchable sample-pack view (packs/presets/plugins or rows with a sample count)
+with pack-specific filters, facet chips and the same card controls.
 
-The bookmarked subset of your discoveries, same cards.
+### 4. Weekly Sound Trends
+- **Trending packs** from the official Splice chart: rank, creator, sample
+  count, movement arrow, score, genre chip.
+- **New this week** and **Biggest movers** panels. Both honestly state
+  "first snapshot — comparisons start next week" until a second snapshot exists.
+- **Genre spotlight** — keyword-matched from the official chart (labelled as
+  matched, never as an official per-genre chart).
+- **Newly released packs** — last 7 days from your own research.
 
-## Card anatomy
+### 5. My Sound Library
+Saved items with your own **status** (Want / Owned / Passed) and a **note**, plus
+status filter chips and Remove. Metadata only — no files are uploaded.
 
-| Element | Source |
+### 6. Radar (plugins + Max for Live)
+- **Segmented control:** Plugins / Max for Live.
+- **Chips:** All · New releases · Updates · Upcoming · Discounts · Free · Paid ·
+  Products only · Watchlist.
+- **Filters:** category, genre, OS, format, developer, search, sort, Since (date).
+- **8 KPI stats** plus a **Recently discovered (latest 5)** strip.
+- **Cards** show badges (NEW/UPDATED/UPCOMING/DISCOUNT/FREE/PAID/HIGH
+  RELEVANCE/ARTICLE), category, genre, developer, version, release date, OS,
+  formats, price, discount, source attribution ("via <domain>"), a relevance
+  bar, ☆ watchlist and Follow-developer, plus a **Get ↗** official link.
+- **Scan now** launches a bounded radar scan in the background.
+
+### 7. Favorites
+Bookmarked findings (populated once you bookmark something).
+
+### 8. Research History
+Per-session table (started/ended/state/rounds/found/saved/dup/errors/trigger),
+a per-session topic breakdown, and daily research history.
+
+### 9. Reports
+Lists generated daily/weekly report files (MD + HTML) with size and modified
+time, linked to `/reports/<filename>`.
+
+### 10. Settings & Budget
+Read-only: weekly budget (spent / remaining / cap / calls) and the research
+schedule (daily 00:00 IST 15 min · Saturday 60 min · weekly report Sun 09:00 IST).
+
+## Shared UI components
+
+| Component | Used by |
 |---|---|
-| Title | `title` |
-| **Get ↗** | opens `source_url` in a new tab (preview/download on the original site) |
-| ☆ / ★ | bookmark toggle (`POST /api/bookmark`) |
-| Genre chip | `genre` or `category`, coloured per genre |
-| Free / paid badge | `free_status` |
-| Price, producer, sample count, licence, discovered date | respective columns |
-
-## Status indicators
-
-- Top bar: the current research state (`Idle` / `Running` / …).
-- Sidebar foot: weekly spend vs the ₹100 cap — e.g. `₹3.79 / ₹100.00 this week`.
-
-## What was removed (deliberately)
-
-To keep the tool focused on discovery, these views were deleted in the final
-simplification: Overview (charts/KPIs), Discovery Search (old tabbed version),
-Sample Pack Intelligence, Weekly Sound Trends, AI Sound Analyzer, My Sound
-Library, Radar, Research History, Reports, Settings & Budget.
-
-The backing endpoints and tables for some of these still exist server-side (they
-feed the daily research and the Telegram digests) but they are no longer part of
-the UI. Notably the **AI Sound Analyzer is gone** because it was never genuine
-audio DSP.
-
-## Responsive behaviour
-
-Verified with no horizontal overflow at 1920 / 1440 / 1280 / 1024 / 768 / 390 / 375.
-
-| Breakpoint | Layout |
-|---|---|
-| ≥1024px | Fixed sidebar + workspace |
-| <1024px | Off-canvas sidebar + scrim |
-| <680px | Bottom navigation, single-column cards |
+| `findingCard()` | search, packs, favorites, library, overview, trends |
+| `radarCard()` | radar (both kinds) |
+| Filter chips + `.filter-pill` active-filter summary | search, packs, radar |
+| `toast()` | bookmark/library/watchlist/follow/scan feedback |
+| Skeleton loaders, empty states, error states | every view |
 
 ## Interaction notes
 
-- All API calls go through `apiUrl()` (origin-relative), so the app works behind
-  the nginx/Caddy proxy and even when opened with credentials in the URL.
-- Bookmarking updates in place and refreshes the Favorites list only when it is
-  visible — no page reloads.
-- External links use `target="_blank" rel="noopener"`.
+- All API calls use `apiUrl()` (origin-relative) so the app works behind the
+  proxy and even when opened with credentials in the URL.
+- Bookmark / library / watchlist actions update in place and refresh only the
+  affected lists — no page reloads.
+- `renderParsed()` is used by both the NL search and the "Find Me a Sound" modal.

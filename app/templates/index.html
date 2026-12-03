@@ -1,116 +1,568 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08080c">
-<title>SoundScout AI — sound discovery</title>
-<link rel="stylesheet" href="/static/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#08080c">
+    <title>SoundScout AI — Music Intelligence</title>
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-sounds" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
-    <symbol id="i-fav" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.6-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.6z"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-</svg>
+    <!-- ===================== ICON SPRITE (no dependency) ===================== -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-overview" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+        <symbol id="i-packs" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></symbol>
+        <symbol id="i-trends" viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 6-8"/><path d="M15 7h4v4"/></symbol>
+        <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 5v14M8 5v14M12 5l4 14M17 5l3 14"/></symbol>
+        <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.5-4.5"/><circle cx="17" cy="8.5" r="1.1"/></symbol>
+        <symbol id="i-fav" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.6-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.6z"/></symbol>
+        <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+        <symbol id="i-reports" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+    </svg>
 
-<div class="app-shell">
-    <!-- ============================ SIDEBAR ============================ -->
-    <aside class="sidebar" id="sidebar">
-        <div class="sidebar-head">
-            <a class="logo" href="#sounds" data-view="sounds" aria-label="SoundScout AI">
-                <span class="logo-mark" aria-hidden="true"></span>
-                <span class="logo-text">SoundScout<span class="logo-dot">AI</span></span>
-            </a>
-        </div>
-        <nav class="side-nav" aria-label="Primary">
-            <a href="#sounds" class="side-link active" data-view="sounds">
-                <svg class="ic"><use href="#i-sounds"/></svg><span>Sounds</span></a>
-            <a href="#favorites" class="side-link" data-view="favorites">
-                <svg class="ic"><use href="#i-fav"/></svg><span>Favorites</span></a>
-        </nav>
-        <div class="sidebar-foot">
-            <div class="mini pill" id="side-status">Idle</div>
-            <div class="mini muted" id="side-budget">₹—</div>
-        </div>
-    </aside>
-    <div class="scrim" id="scrim" aria-hidden="true"></div>
-
-    <div class="main">
-        <!-- ============================ TOP BAR ============================ -->
-        <header class="topbar">
-            <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-controls="sidebar">
-                <svg class="ic"><use href="#i-menu"/></svg>
-            </button>
-            <form class="searchbar" onsubmit="return globalSearch(event)">
-                <input type="search" id="global-q" placeholder="Search your discoveries…" aria-label="Search discoveries">
-                <button class="btn-run" type="submit">Search</button>
-            </form>
-            <div class="topbar-right">
-                <span class="status-badge st-idle" id="state-badge">Idle</span>
+    <div class="app-shell">
+        <!-- ============================ SIDEBAR ============================ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-head">
+                <a class="logo" href="#overview" data-view="overview" aria-label="SoundScout AI home">
+                    <span class="logo-mark" aria-hidden="true"></span>
+                    <span class="logo-text">SoundScout<span class="logo-dot">AI</span></span>
+                </a>
             </div>
-        </header>
+            <nav class="side-nav" aria-label="Primary">
+                <a href="#overview" class="side-link active" data-view="overview"><svg class="ic"><use href="#i-overview"/></svg><span>Overview</span></a>
+                <a href="#search" class="side-link" data-view="search"><svg class="ic"><use href="#i-search"/></svg><span>Discovery Search</span></a>
+                <a href="#packs" class="side-link" data-view="packs"><svg class="ic"><use href="#i-packs"/></svg><span>Sample Packs</span></a>
+                <a href="#trends" class="side-link" data-view="trends"><svg class="ic"><use href="#i-trends"/></svg><span>Weekly Trends</span></a>
+                <a href="#library" class="side-link" data-view="library"><svg class="ic"><use href="#i-library"/></svg><span>Sound Library</span></a>
+                <a href="#radar" class="side-link" data-view="radar"><svg class="ic"><use href="#i-radar"/></svg><span>Radar</span></a>
+                <a href="#favorites" class="side-link" data-view="favorites"><svg class="ic"><use href="#i-fav"/></svg><span>Favorites</span></a>
+                <a href="#history" class="side-link" data-view="history"><svg class="ic"><use href="#i-history"/></svg><span>History</span></a>
+                <a href="#reports" class="side-link" data-view="reports"><svg class="ic"><use href="#i-reports"/></svg><span>Reports</span></a>
+                <a href="#settings" class="side-link" data-view="settings"><svg class="ic"><use href="#i-settings"/></svg><span>Settings &amp; Budget</span></a>
+            </nav>
+            <div class="sidebar-foot">
+                <div class="mini pill" id="side-status">Idle</div>
+                <div class="mini muted" id="side-budget">₹—</div>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim" aria-hidden="true"></div>
 
-        <div class="workspace">
-            <!-- ============================ SOUNDS ============================ -->
-            <section id="view-sounds" class="view-panel active">
-                <div class="page-head">
-                    <h1>Find sounds</h1>
-                    <p class="muted">Search your discoveries, or jump straight to Freesound and
-                       Looperman to preview and download. SoundScout never downloads for you —
-                       you grab the sounds on the source site.</p>
+        <div class="main">
+            <!-- ============================ TOP BAR ============================ -->
+            <header class="topbar">
+                <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu" aria-controls="sidebar">
+                    <svg class="ic"><use href="#i-overview"/></svg>
+                </button>
+                <form class="global-search" onsubmit="return globalSearch(event)">
+                    <svg class="ic gs-ic"><use href="#i-search"/></svg>
+                    <input type="search" id="global-q" placeholder="Search sounds, packs, creators…" aria-label="Global search">
+                </form>
+                <div class="topbar-right">
+                    <div class="pill" id="status-pill" title="Live research status">Idle</div>
+                    <div class="pill budget-pill" id="budget-pill" title="Weekly API budget">₹—</div>
+                    <button class="btn-find" onclick="openFind()"><svg class="ic"><use href="#i-spark"/></svg><span>Find Me a Sound</span></button>
+                    <button class="icon-btn" data-view="settings" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+                </div>
+            </header>
+
+            <div class="workspace">
+                <div class="content" id="content">
+
+                    <!-- ==================== OVERVIEW ==================== -->
+                    <section id="view-overview" class="view-panel active">
+                        <div class="page-head">
+                            <h1>Music-production intelligence</h1>
+                            <p class="muted">Live, verified research across UK Garage, UK Bass, Dubstep,
+                               Riddim, Trap and Baile Funk — sample packs, presets, plugins and tutorials.</p>
+                        </div>
+
+                        <div class="kpi-strip">
+                            <div class="kpi"><span class="kpi-label">Total</span><span class="kpi-value" id="kpi-total">0</span></div>
+                            <div class="kpi"><span class="kpi-label">New today</span><span class="kpi-value" id="kpi-today">0</span></div>
+                            <div class="kpi"><span class="kpi-label">This week</span><span class="kpi-value" id="kpi-week">0</span></div>
+                            <div class="kpi"><span class="kpi-label">Saved packs</span><span class="kpi-value" id="kpi-packs">0</span></div>
+                            <div class="kpi"><span class="kpi-label">Bookmarked</span><span class="kpi-value" id="kpi-bookmarked">0</span></div>
+                            <div class="kpi"><span class="kpi-label">Avg quality</span><span class="kpi-value" id="kpi-quality">—</span></div>
+                            <div class="kpi"><span class="kpi-label">Spent (week)</span><span class="kpi-value" id="kpi-spend">—</span><span class="kpi-sub" id="kpi-spend-sub"></span></div>
+                            <div class="kpi"><span class="kpi-label">Remaining</span><span class="kpi-value" id="kpi-remaining">—</span></div>
+                        </div>
+
+                        <div class="card live-card">
+                            <div class="row-between">
+                                <h2>Live research</h2>
+                                <div class="status-badge" id="state-badge">Idle</div>
+                            </div>
+                            <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+                            <div class="progress-line"><span id="progress">idle</span></div>
+                            <div class="status-grid">
+                                <div><span class="lbl">Round</span><span id="round">-</span></div>
+                                <div><span class="lbl">Category</span><span id="category">-</span></div>
+                                <div><span class="lbl">Phase</span><span id="phase">-</span></div>
+                                <div><span class="lbl">Discovered</span><span id="discovered">0</span></div>
+                                <div><span class="lbl">Saved</span><span id="saved">0</span></div>
+                                <div><span class="lbl">Errors</span><span id="errors">0</span></div>
+                            </div>
+                            <details class="more-stats">
+                                <summary>More details</summary>
+                                <div class="status-grid">
+                                    <div><span class="lbl">Searches</span><span id="searches">0</span></div>
+                                    <div><span class="lbl">Sources</span><span id="sources">0</span></div>
+                                    <div><span class="lbl">Duplicates</span><span id="duplicates">0</span></div>
+                                    <div><span class="lbl">Rejected</span><span id="rejected">0</span></div>
+                                    <div><span class="lbl">Started</span><span id="started">-</span></div>
+                                    <div><span class="lbl">Elapsed</span><span id="elapsed">-</span></div>
+                                    <div><span class="lbl">Schedule</span><span id="schedule">Daily 00:00 IST</span></div>
+                                    <div class="span-2"><span class="lbl">Topic</span><span id="topic">-</span></div>
+                                </div>
+                            </details>
+                            <div class="detail" id="detail"></div>
+                            <div class="error-box" id="error-box" style="display:none;"></div>
+                        </div>
+
+                        <div class="charts-grid">
+                            <div class="card chart-card">
+                                <div class="chart-head"><h3>Genre distribution</h3><span class="muted" id="genre-total"></span></div>
+                                <div id="genre-chart" class="chart-body"><div class="skeleton block"></div></div>
+                            </div>
+                            <div class="card chart-card">
+                                <div class="chart-head"><h3>Quality distribution</h3><span class="muted">0–10</span></div>
+                                <div id="quality-chart" class="chart-body"><div class="skeleton block"></div></div>
+                            </div>
+                            <div class="card chart-card">
+                                <div class="chart-head"><h3>Research activity</h3><span class="muted">last 30 days</span></div>
+                                <div id="activity-chart" class="chart-body"><div class="skeleton block"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="chart-head"><h3>Top creators</h3></div>
+                                <div id="creators-list" class="mini-list"></div>
+                            </div>
+                            <div class="card">
+                                <div class="chart-head"><h3>Recently discovered</h3><span class="muted">latest 5</span></div>
+                                <div id="recent-list" class="findings-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="row-between">
+                                <h2>Start a research session</h2>
+                                <button class="ghost" id="start-toggle" onclick="toggleStart()" aria-expanded="false">Configure</button>
+                            </div>
+                            <p class="muted">Research runs only when you start it here. Automatic runs are
+                               scheduled at 00:00 IST (15 min; 60 min on Saturday).</p>
+                            <div id="start-body" style="display:none;">
+                                <div class="config-grid">
+                                    <label class="field">Rounds <input type="number" id="cfg-rounds" min="1" max="20" value="3"></label>
+                                    <label class="field">Max duration (min) <input type="number" id="cfg-duration" min="1" max="240" value="15"></label>
+                                    <label class="field">Results / round <input type="number" id="cfg-results" min="1" max="50" value="12"></label>
+                                    <label class="field">Pages / round <input type="number" id="cfg-pages" min="1" max="40" value="8"></label>
+                                </div>
+                                <div class="cat-section"><span class="lbl">Genres</span><div id="cfg-genres" class="chips"></div></div>
+                                <div class="cat-section"><span class="lbl">Resource types</span><div id="cfg-resources" class="chips"></div></div>
+                            </div>
+                            <div class="row-between controls-foot">
+                                <div class="btn-row">
+                                    <button class="btn-run" id="run-btn" onclick="startSession()">Start research</button>
+                                    <button class="btn-stop" id="stop-btn" onclick="stopSession()" disabled>Stop</button>
+                                </div>
+                                <span class="muted" id="run-msg"></span>
+                            </div>
+                        </div>
+
+                        <div class="list-head"><h3>New discoveries (today)</h3></div>
+                        <div id="new-discoveries" class="findings-list"></div>
+                    </section>
+
+                    <!-- ==================== DISCOVERY SEARCH ==================== -->
+                    <section id="view-search" class="view-panel">
+                        <div class="page-head"><h1>Discovery Search</h1>
+                            <p class="muted">Search every discovered sound, pack and resource. Try natural
+                               language — e.g. “raw gritty analog bass for UKG”.</p></div>
+                        <div class="nl-bar">
+                            <svg class="ic"><use href="#i-spark"/></svg>
+                            <input type="search" id="nl-q" aria-label="Describe a sound"
+                                   placeholder='Describe a sound — e.g. "raw gritty analog bass for UKG"'>
+                            <button class="btn-run" onclick="runNlSearch()">Interpret</button>
+                        </div>
+                        <div class="nl-parsed" id="nl-parsed"></div>
+
+                        <div class="card sound-sites">
+                            <div class="row-between">
+                                <h2>Find free &amp; licensed sounds</h2>
+                                <span class="muted">opens the official catalogue in a new tab</span>
+                            </div>
+                            <div class="btn-row wrap">
+                                <input type="search" id="sound-q" aria-label="Sound search term"
+                                       placeholder="search term — e.g. uk garage bass, riddim growl, baile funk percussion">
+                                <button class="btn-run" onclick="runFreesoundSearch()">Search sounds (in-app)</button>
+                                <button class="btn-soft" onclick="openSoundSite('freesound')">Freesound ↗</button>
+                                <button class="btn-soft" onclick="openSoundSite('loopmasters')">Loopmasters ↗</button>
+                                <button class="btn-soft" onclick="openSoundSite('splice')">Splice ↗</button>
+                                <button class="btn-soft" onclick="openSoundSite('looperman')">Looperman ↗</button>
+                            </div>
+                            <div id="freesound-results" class="fs-results"></div>
+                        </div>
+                        <div class="card">
+                            <div class="row-between">
+                                <h2>Your discoveries</h2>
+                                <button class="ghost" id="filters-toggle" onclick="toggleFilters()"
+                                        aria-expanded="false" aria-controls="adv-filters">Filters</button>
+                            </div>
+                            <div class="searchbar">
+                                <input type="search" id="f-q" placeholder="Search title or description…" aria-label="Search findings">
+                                <select id="f-sort" aria-label="Sort">
+                                    <option value="quality">Sort: quality</option>
+                                    <option value="">Sort: relevance</option>
+                                    <option value="newest">Sort: newest</option>
+                                    <option value="price">Sort: cheapest</option>
+                                </select>
+                                <button onclick="loadFindings()">Apply</button>
+                            </div>
+                            <div class="filters adv" id="adv-filters">
+                                <select id="f-category" aria-label="Category"><option value="">All categories</option></select>
+                                <select id="f-free" aria-label="Price">
+                                    <option value="">Any price</option>
+                                    <option value="free">Free</option>
+                                    <option value="freemium">Freemium</option>
+                                    <option value="paid">Paid</option>
+                                    <option value="unknown">Unknown</option>
+                                </select>
+                                <select id="f-verified" aria-label="Verification">
+                                    <option value="">Any verification</option>
+                                    <option value="1">Verified</option>
+                                    <option value="0">Unverified</option>
+                                </select>
+                                <input type="date" id="f-date" title="discovery date (UTC)" aria-label="Date">
+                                <input type="number" id="f-maxprice" min="0" step="1" placeholder="Max price ($)" aria-label="Max price">
+                                <input type="number" id="f-score" min="0" max="10" step="0.5" placeholder="Min relevance" aria-label="Min relevance">
+                                <input type="text" id="f-tag" placeholder="tag (e.g. gritty)" aria-label="Tag">
+                                <select id="f-genre" aria-label="Genre"><option value="">All genres</option></select>
+                                <select id="f-sound" aria-label="Sound type"><option value="">All sound types</option></select>
+                                <input type="text" id="f-creator" placeholder="creator" aria-label="Creator">
+                                <input type="text" id="f-source" placeholder="source (e.g. splice.com)" aria-label="Source">
+                                <label class="chip inline-check"><input type="checkbox" id="f-bookmarked"><span>Bookmarked only</span></label>
+                                <button class="ghost" onclick="clearFilters()">Clear</button>
+                            </div>
+                            <div class="active-filters" id="active-filters"></div>
+                            <div class="list-head"><h3>Results <span class="muted" id="saved-count"></span></h3></div>
+                            <div id="saved-findings" class="findings-list"></div>
+                            <div class="list-foot"><button class="ghost" id="saved-more" onclick="showMoreFindings()" style="display:none;">Show more</button></div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== SAMPLE PACK INTELLIGENCE ==================== -->
+                    <section id="view-packs" class="view-panel">
+                        <div class="page-head"><h1>Sample Pack Intelligence</h1>
+                            <p class="muted">Sound libraries, loops, one-shots, presets and plugins from
+                               legitimate sources. Licensing is shown only as stated by the source.</p></div>
+                        <div class="card">
+                            <div class="row-between">
+                                <h2>Packs &amp; libraries</h2>
+                                <button class="ghost" id="sp-filters-toggle" onclick="togglePackFilters()"
+                                        aria-expanded="false" aria-controls="sp-adv">Filters</button>
+                            </div>
+                            <div class="searchbar">
+                                <input type="search" id="sp-q" placeholder="Search packs, creators, presets…" aria-label="Search sample packs">
+                                <select id="sp-sort" aria-label="Sort packs">
+                                    <option value="quality">Sort: quality</option>
+                                    <option value="">Sort: relevance</option>
+                                    <option value="newest">Sort: newest</option>
+                                    <option value="price">Sort: cheapest</option>
+                                </select>
+                                <button onclick="loadPacks()">Apply</button>
+                            </div>
+                            <div class="filters adv" id="sp-adv">
+                                <select id="sp-type" aria-label="Pack type"><option value="">All pack types</option></select>
+                                <select id="sp-genre" aria-label="Genre"><option value="">All genres</option></select>
+                                <input type="text" id="sp-creator" placeholder="creator" aria-label="Creator">
+                                <select id="sp-free" aria-label="Price">
+                                    <option value="">Any price</option>
+                                    <option value="free">Free</option>
+                                    <option value="freemium">Freemium</option>
+                                    <option value="paid">Paid</option>
+                                </select>
+                                <input type="date" id="sp-date" title="discovery date (UTC)" aria-label="Date">
+                                <input type="number" id="sp-maxprice" min="0" step="1" placeholder="Max price ($)" aria-label="Max price">
+                                <input type="number" id="sp-quality" min="0" max="10" step="0.5" placeholder="Min quality" aria-label="Min quality">
+                                <label class="chip inline-check"><input type="checkbox" id="sp-bm"><span>Bookmarked only</span></label>
+                                <button class="ghost" onclick="clearPackFilters()">Clear</button>
+                            </div>
+                            <div class="active-filters" id="sp-active"></div>
+                            <div class="list-head"><h3>Packs <span class="muted" id="pack-count"></span></h3></div>
+                            <div id="pack-results" class="findings-list"></div>
+                            <div class="list-foot"><button class="ghost" id="pack-more" onclick="showMorePacks()" style="display:none;">Show more</button></div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== WEEKLY SOUND TRENDS ==================== -->
+                    <section id="view-trends" class="view-panel">
+                        <div class="page-head"><h1>Weekly Sound Trends</h1>
+                            <p class="muted">Official Splice “Trending” charts. Rank movement is Splice's own
+                               up/down marker; the score is a transparent rank+direction transform.</p></div>
+                        <div class="card">
+                            <div class="row-between">
+                                <h2>Trending packs</h2>
+                                <span class="muted" id="trends-meta">loading…</span>
+                            </div>
+                            <div id="trends-packs"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="list-head" style="margin-top:0;"><h3>New this week</h3>
+                                    <span class="muted">chart entrants</span></div>
+                                <div id="trends-new"></div>
+                            </div>
+                            <div class="card">
+                                <div class="list-head" style="margin-top:0;"><h3>Biggest movers</h3>
+                                    <span class="muted">week over week</span></div>
+                                <div id="trends-movers"></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="list-head" style="margin-top:0;"><h3>Genre spotlight</h3>
+                                <span class="muted">keyword-matched from the official chart</span></div>
+                            <div id="trends-spotlight"></div>
+                        </div>
+                        <div class="card">
+                            <div class="list-head" style="margin-top:0;"><h3>Newly released packs</h3>
+                                <span class="muted">from your research (last 7 days)</span></div>
+                            <div id="trends-releases" class="findings-list"></div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== MY SOUND LIBRARY ==================== -->
+                    <section id="view-library" class="view-panel">
+                        <div class="page-head"><h1>My Sound Library</h1>
+                            <p class="muted">Sounds and packs you've saved, with your own status and notes
+                               (metadata only — no files are uploaded to your VPS).</p></div>
+                        <div class="card">
+                            <div class="row-between">
+                                <div class="chips" id="lib-filters">
+                                    <button class="chip active" data-lib="">All</button>
+                                    <button class="chip" data-lib="want">Want</button>
+                                    <button class="chip" data-lib="owned">Owned</button>
+                                    <button class="chip" data-lib="passed">Passed</button>
+                                </div>
+                                <span class="muted" id="lib-count"></span>
+                            </div>
+                            <div id="library-list" class="findings-list"></div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== RADAR (plugins + Max for Live) ==================== -->
+                    <section id="view-radar" class="view-panel">
+                        <div class="page-head"><h1>Radar</h1>
+                            <p class="muted">New plugins and Max for Live devices, discovered from official
+                               and authorised sources only. Piracy/warez domains are blocked at the fetch layer
+                               and never stored, shown or linked.</p></div>
+
+                        <div class="card">
+                            <div class="row-between">
+                                <div class="chips" id="radar-kind">
+                                    <button class="chip active" data-kind="plugin">Plugins</button>
+                                    <button class="chip" data-kind="m4l">Max for Live</button>
+                                </div>
+                                <div class="btn-row">
+                                    <span class="muted" id="radar-meta"></span>
+                                    <button class="btn-run" onclick="startRadarScan()">Scan now</button>
+                                </div>
+                            </div>
+                            <div class="chips" id="radar-status" style="margin-top:0.6rem;">
+                                <button class="chip active" data-rstatus="">All</button>
+                                <button class="chip" data-rstatus="new">New releases</button>
+                                <button class="chip" data-rstatus="update">Updates</button>
+                                <button class="chip" data-rstatus="upcoming">Upcoming</button>
+                                <button class="chip" data-rstatus="discount">Discounts</button>
+                                <button class="chip" data-rfree="free">Free</button>
+                                <button class="chip" data-rpaid="paid">Paid</button>
+                                <button class="chip" data-rart="1">Products only</button>
+                                <button class="chip" data-rwatch="1">Watchlist</button>
+                            </div>
+                            <div class="config-grid">
+                                <label class="field">Category
+                                    <select id="radar-category"><option value="">All categories</option></select></label>
+                                <label class="field">Genre
+                                    <select id="radar-genre"><option value="">All genres</option></select></label>
+                                <label class="field">OS
+                                    <select id="radar-os"><option value="">Any OS</option>
+                                        <option>Windows</option><option>macOS</option><option>Linux</option></select></label>
+                                <label class="field">Format
+                                    <select id="radar-format"><option value="">Any format</option>
+                                        <option>VST3</option><option>VST</option><option>AU</option>
+                                        <option>AAX</option><option>CLAP</option></select></label>
+                                <label class="field">Developer
+                                    <input type="text" id="radar-developer" placeholder="developer"></label>
+                                <label class="field">Search
+                                    <input type="search" id="radar-q" placeholder="name, category…"></label>
+                                <label class="field">Sort
+                                    <select id="radar-sort">
+                                        <option value="relevance">Relevance</option>
+                                        <option value="newest">Newest</option>
+                                        <option value="release">Release date</option>
+                                        <option value="name">Name</option>
+                                    </select></label>
+                                <label class="field">Since
+                                    <input type="date" id="radar-since" aria-label="Released or added since"></label>
+                            </div>
+                        </div>
+
+                        <div class="kpi-strip" id="radar-stats"></div>
+
+                        <div class="card">
+                            <div class="chart-head"><h3>Recently discovered</h3>
+                                <span class="muted">latest 5</span></div>
+                            <div id="radar-recent" class="findings-list"></div>
+                        </div>
+
+                        <div id="radar-list" class="findings-list"></div>
+                    </section>
+
+                    <!-- ==================== FAVORITES ==================== -->
+                    <section id="view-favorites" class="view-panel">
+                        <div class="page-head"><h1>Favorites</h1>
+                            <p class="muted">Everything you've bookmarked.</p></div>
+                        <div class="card">
+                            <div class="list-head" style="margin-top:0;"><h3>Bookmarked <span class="muted" id="bm-count"></span></h3></div>
+                            <div id="bookmarked-findings" class="findings-list"></div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== RESEARCH HISTORY ==================== -->
+                    <section id="view-history" class="view-panel">
+                        <div class="page-head"><h1>Research History</h1></div>
+                        <div class="card">
+                            <h2>Research sessions</h2>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr>
+                                        <th>Started</th><th>Ended</th><th>State</th>
+                                        <th>Rounds</th><th>Found</th><th>Saved</th>
+                                        <th>Dup</th><th>Errors</th><th>Trigger</th>
+                                    </tr></thead>
+                                    <tbody id="sessions-body"><tr><td colspan="9" class="muted">No sessions yet.</td></tr></tbody>
+                                </table>
+                            </div>
+                            <details class="sessions-detail">
+                                <summary>Topics searched (per session)</summary>
+                                <div id="sessions-topics" class="muted"></div>
+                            </details>
+                            <h2 class="mt">Daily research history</h2>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr>
+                                        <th>Date (UTC)</th><th>Rounds</th><th>Completed</th>
+                                        <th>Failed</th><th>Accepted</th><th>Fetched</th>
+                                        <th>First</th><th>Last</th>
+                                    </tr></thead>
+                                    <tbody id="history-body"><tr><td colspan="8" class="muted">No runs yet.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h2>Rounds (latest run)</h2>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr>
+                                        <th>#</th><th>Topic</th><th>Category</th><th>Status</th>
+                                        <th>Found</th><th>Fetched</th><th>Accepted</th>
+                                        <th>Rejected</th><th>Dup</th><th>Errors</th>
+                                    </tr></thead>
+                                    <tbody id="rounds-body"><tr><td colspan="10" class="muted">No active run.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== REPORTS ==================== -->
+                    <section id="view-reports" class="view-panel">
+                        <div class="page-head"><h1>Reports</h1>
+                            <p class="muted">Generated daily and weekly reports.</p></div>
+                        <div class="card"><div id="reports-list" class="reports-list"></div></div>
+                    </section>
+
+                    <!-- ==================== SETTINGS & BUDGET ==================== -->
+                    <section id="view-settings" class="view-panel">
+                        <div class="page-head"><h1>Settings &amp; Budget</h1></div>
+                        <div class="card">
+                            <h2>Weekly API budget</h2>
+                            <p class="muted">Hard cap — research stops when it's reached and resumes next week.</p>
+                            <div class="budget-bar"><div class="budget-fill" id="budget-fill"></div></div>
+                            <div class="status-grid">
+                                <div><span class="lbl">Spent</span><span id="set-spent">—</span></div>
+                                <div><span class="lbl">Remaining</span><span id="set-remaining">—</span></div>
+                                <div><span class="lbl">Cap</span><span id="set-cap">—</span></div>
+                                <div><span class="lbl">Calls</span><span id="set-calls">—</span></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h2>Research schedule</h2>
+                            <div class="status-grid">
+                                <div><span class="lbl">Daily</span><span>00:00 IST · 15 min</span></div>
+                                <div><span class="lbl">Saturday</span><span>00:00 IST · 60 min</span></div>
+                                <div><span class="lbl">Weekly report</span><span>Sun 09:00 IST</span></div>
+                                <div><span class="lbl">Budget</span><span>₹100 / week</span></div>
+                            </div>
+                            <p class="muted" style="margin-top:0.8rem;">Schedule, budget cap and Telegram are managed on
+                               the VPS (systemd + <code>.env</code>). This panel is read-only by design.</p>
+                        </div>
+                    </section>
+
+                    <footer>
+                        <p>SoundScout AI — personal music research agent · <span id="foot-updated"></span></p>
+                    </footer>
                 </div>
 
-                <div class="card sound-sites">
-                    <div class="row-between">
-                        <h2>Search &amp; preview</h2>
-                        <span class="muted" id="status-line"></span>
+                <!-- ==================== RIGHT RAIL ==================== -->
+                <aside class="rail" id="rail">
+                    <div class="rail-block">
+                        <h3>Live research</h3>
+                        <div class="mini" id="rail-status">Idle</div>
+                        <div class="mini muted" id="rail-progress">idle</div>
                     </div>
-                    <div class="btn-row wrap">
-                        <input type="search" id="q" aria-label="Search term"
-                               placeholder="e.g. reese bass · riddim growl · uk garage · analog sub">
-                        <button class="btn-run" onclick="searchMine()">Search mine</button>
-                        <button class="btn-soft" onclick="openSite('freesound')">Freesound ↗</button>
-                        <button class="btn-soft" onclick="openSite('looperman')">Looperman ↗</button>
+                    <div class="rail-block">
+                        <h3>Recently bookmarked</h3>
+                        <div id="rail-bookmarks" class="rail-list"></div>
                     </div>
-                    <div class="chips" id="categories" aria-label="Quick searches"></div>
-                    <p class="muted small">Chips fill the box. Then <b>Search mine</b> for your own
-                       finds, or Freesound / Looperman to preview on the source site.</p>
-                </div>
-
-                <div class="card">
-                    <div class="row-between">
-                        <h2>Your discoveries</h2>
-                        <span class="muted" id="count"></span>
-                    </div>
-                    <div id="results" class="findings-list"></div>
-                </div>
-            </section>
-
-            <!-- ============================ FAVORITES ============================ -->
-            <section id="view-favorites" class="view-panel">
-                <div class="page-head">
-                    <h1>Favorites</h1>
-                    <p class="muted">Everything you've bookmarked.</p>
-                </div>
-                <div class="card">
-                    <div class="row-between">
-                        <h2>Bookmarked</h2><span class="muted" id="fav-count"></span>
-                    </div>
-                    <div id="fav-results" class="findings-list"></div>
-                </div>
-            </section>
+                </aside>
+            </div>
         </div>
     </div>
-</div>
 
-<nav class="bottom-nav">
-    <a href="#sounds" data-view="sounds" class="active"><svg class="ic"><use href="#i-sounds"/></svg><span>Sounds</span></a>
-    <a href="#favorites" data-view="favorites"><svg class="ic"><use href="#i-fav"/></svg><span>Favorites</span></a>
-</nav>
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile">
+        <a href="#overview" data-view="overview" class="active"><svg class="ic"><use href="#i-overview"/></svg><span>Home</span></a>
+        <a href="#search" data-view="search"><svg class="ic"><use href="#i-search"/></svg><span>Search</span></a>
+        <a href="#packs" data-view="packs"><svg class="ic"><use href="#i-packs"/></svg><span>Packs</span></a>
+        <a href="#favorites" data-view="favorites"><svg class="ic"><use href="#i-fav"/></svg><span>Faves</span></a>
+        <a href="#settings" data-view="settings"><svg class="ic"><use href="#i-settings"/></svg><span>More</span></a>
+    </nav>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/static/js/app.js"></script>
+    <!-- ==================== FIND ME A SOUND MODAL ==================== -->
+    <div class="modal" id="find-modal" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="find-title">
+            <div class="row-between">
+                <h2 id="find-title">Find Me a Sound</h2>
+                <button class="icon-btn" onclick="closeFind()" aria-label="Close">&times;</button>
+            </div>
+            <p class="muted">Describe the sound you want — SoundScout searches your discovered sources
+               and ranks the best matches.</p>
+            <textarea id="find-q" rows="3" placeholder="e.g. raw, gritty analog bass for UKG with no processing"></textarea>
+            <div class="row-between">
+                <span class="muted" id="find-msg"></span>
+                <button class="btn-run" onclick="runFind()">Search</button>
+            </div>
+            <div id="find-results" class="findings-list"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/static/js/app.js"></script>
 </body>
 </html>

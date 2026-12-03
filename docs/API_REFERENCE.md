@@ -116,14 +116,17 @@ Serves a generated report file from `reports/`. **Auth:** required.
 
 ## Bookmarks
 
-### `GET /api/sound-sites`
-External sound-search sources — **no API key involved**. Returns the URL
-templates and quick-search categories, plus ready-to-open URLs when `q` is given.
-**Params:** `q` (optional search term).
-**Response:** `{"sites": {"freesound": "...{q}", "looperman": "...{q}"},
-"categories": [{"label": "UKG", "query": "uk garage"}]}` and, with `q`,
-`{"urls": {"freesound": "https://freesound.org/search/?q=uk+garage", ...}}`.
-**Source:** `app/sound_sources.py`.
+### `GET /api/freesound`
+In-app Freesound search (free / CC-licensed sounds). Read-only: links Freesound's
+own preview MP3s and sound pages; nothing is downloaded, proxied or stored.
+**Params:** `q` (search text), `limit` (default 12, capped 50).
+**Response (configured):** `{"configured": true, "query": "...", "results": [
+{"id","name","username","duration","license","license_url","preview","page","tags"}],
+"count": N}`.
+**Response (no key):** `{"configured": false, "results": [], "count": 0, "message": "..."}`
+— no error, so the UI degrades cleanly.
+**Errors:** `502` when Freesound rejects the key (401), rate-limits (429) or
+fails. **Source:** `app/freesound.py`.
 
 ### `POST /api/bookmark`
 Toggle or set a finding's bookmark flag.

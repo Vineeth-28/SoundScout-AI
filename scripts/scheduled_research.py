@@ -465,7 +465,15 @@ def run(args):
     log(budget.summary_line())
     if budget.exhausted():
         log("weekly API budget exhausted; research skipped (resets next week).")
-        # Deliberately silent: the morning digest reports the skip.
+        if args.notify:
+            try:
+                Notifier().send(
+                    "SoundScout AI: weekly budget reached — research skipped",
+                    "This week's ₹ budget is exhausted, so no research ran. "
+                    "It resets at the start of next week.\n\n" + budget.summary_line(),
+                )
+            except Exception as exc:  # noqa: BLE001
+                log(f"notification error: {exc}")
         return 0
 
     attempts = max(1, args.retries + 1)
@@ -484,6 +492,10 @@ def run(args):
             return 3
         if rc == 2:
             log(f"attempt {attempt}: configuration error; not retrying.")
+            if args.notify:
+                Notifier().send("SoundScout AI: research config error",
+                                "The research session reported a configuration error "
+                                "(check OPENROUTER_API_KEY).")
             return 2
         log(f"attempt {attempt}: session FAILED (rc={rc})")
         if attempt < attempts:
@@ -513,87 +525,36 @@ def run(args):
         _refresh_radar(db, log)
 
     # ---- notification -------------------------------------------------- #
-    # Deliberately NONE. The night run is silent; the 09:00 IST morning digest
-    # reports what it produced (see run_digest). This is why no Telegram message
-    # is sent overnight.
+    if args.notify:
+        try:
+            if rc == 0:
+                day = dt.datetime.now(IST).strftime("%Y-%m-%d")
+                start, end = ReportGenerator()._ist_day_bounds(day)
+                findings, ranked = _ranked_findings(db, start, end, args.summary_top_n)
+                free = sum(1 for f in findings
+                           if (f.get("free_status") or "").lower() == "free")
+                verified = sum(1 for f in findings if f.get("verified"))
+                subject = f"SoundScout AI: daily report ready ({len(findings)} findings)"
+                body = (f"{len(findings)} findings today ({free} free, "
+                        f"{verified} verified).\n\n"
+                        f"Best discoveries:\n{_best_discoveries_text(ranked)}\n\n"
+                        f"{_radar_digest_text(db, top_n=3, compact=True)}\n\n"
+                        f"{WeeklyBudget().summary_line()}\n"
+                        + (f"\nReport: {report_paths[0]}\n" if report_paths else ""))
+            else:
+                subject = "SoundScout AI: research FAILED"
+                body = (f"The scheduled research session failed (rc={rc}) after "
+                        f"{attempts} attempt(s). Check logs/schedule_*.log.\n\n"
+                        f"{WeeklyBudget().summary_line()}")
+            _report_notifier().send(subject, body)
+        except Exception as exc:  # noqa: BLE001
+            log(f"notification error: {exc}")
 
     if rc != 0:
         log(f"run finished with failure rc={rc}")
     else:
         log("run finished OK")
     return rc
-
-
-def _last_run_line(db):
-    """One honest line summarising the most recent research run."""
-    try:
-        s = db.get_last_run_summary()
-    except Exception:  # noqa: BLE001
-        s = None
-    if not isinstance(s, dict):
-        return "Last research run: none recorded yet."
-    duration = "unknown"
-    try:
-        if s.get("started") and s.get("finished"):
-            a = dt.datetime.fromisoformat(str(s["started"]))
-            b = dt.datetime.fromisoformat(str(s["finished"]))
-            duration = "%d min" % round((b - a).total_seconds() / 60)
-    except Exception:  # noqa: BLE001
-        pass
-    return ("Last research run: {status} · {rounds} round(s) · {accepted} accepted · "
-            "{duplicates} duplicate · {rejected} rejected · {errors} error(s) · "
-            "duration {duration}").format(
-        status=s.get("status") or "unknown",
-        rounds=s.get("rounds") or 0,
-        accepted=s.get("accepted") or 0,
-        duplicates=s.get("duplicates") or 0,
-        rejected=s.get("rejected") or 0,
-        errors=s.get("errors") or 0,
-        duration=duration,
-    )
-
-
-def run_digest(args):
-    """Send the morning report (09:00 IST). Weekly summary instead on Sunday."""
-    rr.load_env_file()
-    now = dt.datetime.now(IST)
-    log("=" * 68)
-    weekly = args.weekly or (not getattr(args, "daily", False) and now.weekday() == 6)
-    if weekly:
-        log("morning digest: Sunday -> weekly summary")
-        return run_weekly(args)
-
-    log(f"morning digest ({now.strftime('%Y-%m-%d %H:%M:%S IST')})")
-    db = SoundScoutDB(args.db or DEFAULT_DB)
-    budget = WeeklyBudget()
-    day = now.strftime("%Y-%m-%d")
-
-    findings, ranked = [], []
-    try:
-        start, end = ReportGenerator()._ist_day_bounds(day)
-        findings, ranked = _ranked_findings(db, start, end, args.summary_top_n)
-    except Exception as exc:  # noqa: BLE001
-        log(f"digest: could not read findings: {exc}")
-
-    free = sum(1 for f in findings if (f.get("free_status") or "").lower() == "free")
-    subject = f"SoundScout AI: {len(findings)} new sound(s) — {day}"
-    body = "\n".join([
-        f"SoundScout AI — morning update ({day} IST)",
-        "",
-        _last_run_line(db),
-        "",
-        f"New discoveries today: {len(findings)} ({free} free)",
-        "",
-        _best_discoveries_text(ranked) if ranked else "No new discoveries today.",
-        "",
-        f"OpenRouter: {budget.summary_line()}",
-    ])
-    try:
-        _report_notifier().send(subject, body)
-        log("morning digest sent")
-    except Exception as exc:  # noqa: BLE001
-        log(f"digest send error: {exc}")
-    return 0
 
 
 def main():
@@ -620,10 +581,6 @@ def main():
     ap.add_argument("--db", default=DEFAULT_DB)
     ap.add_argument("--weekly", action="store_true",
                     help="generate + notify the weekly report only (no research session)")
-    ap.add_argument("--digest", action="store_true",
-                    help="send the 09:00 IST morning report (weekly summary on Sunday)")
-    ap.add_argument("--daily", action="store_true",
-                    help="with --digest, force the daily digest even on a Sunday")
     ap.add_argument("--summary-top-n", type=int, default=5,
                     help="how many best discoveries to include in the notification")
     args = ap.parse_args()
@@ -632,8 +589,6 @@ def main():
     logfile = os.path.join(LOG_DIR, f"schedule_{dt.datetime.now(IST).date().isoformat()}.log")
     _LOG_FH = open(logfile, "a", encoding="utf-8")
     try:
-        if getattr(args, "digest", False):
-            return run_digest(args)
         return run(args)
     finally:
         if _LOG_FH:

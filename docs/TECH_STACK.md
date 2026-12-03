@@ -36,10 +36,10 @@ Deliberately dependency-free — **no framework, no bundler, no npm**.
 
 | Piece | Location | Notes |
 |---|---|---|
-| Markup | `app/templates/index.html` | Single page, 11 `<section class="view-panel">` views, inline SVG sprite |
+| Markup | `app/templates/index.html` | Single page, 10 `<section class="view-panel">` views, inline SVG sprite |
 | Styles | `app/static/css/style.css` | Dark design system, CSS custom properties, responsive breakpoints |
 | Logic | `app/static/js/app.js` | Hash router (`navigate` + `VIEW_LOADERS`), fetch-based data loading, SVG charts |
-| Icons | inline `<symbol>` sprite | `i-overview`, `i-search`, `i-packs`, `i-trends`, `i-analyzer`, `i-library`, `i-radar`, `i-fav`, `i-history`, `i-reports`, `i-settings`, `i-spark` |
+| Icons | inline `<symbol>` sprite | `i-overview`, `i-search`, `i-packs`, `i-trends`, `i-library`, `i-radar`, `i-fav`, `i-history`, `i-reports`, `i-settings`, `i-spark` |
 
 Rationale: no build step means the VPS only needs Python, and there is nothing to
 rebuild or version-manage on deploy.
@@ -78,4 +78,4 @@ rebuild or version-manage on deploy.
 | SQLAlchemy / Alembic | Direct SQL + additive `ALTER TABLE` migrations keep it simple |
 | React / Vue / Vite | Zero build step on the VPS |
 | Celery / Redis | No queue needed; subprocesses + `flock` cover single-flight |
-| numpy / librosa / ffmpeg | Not installed — this is why the AI Sound Analyzer does no audio DSP |
+| numpy / librosa / ffmpeg | Not installed — there is no audio DSP anywhere in the app |
