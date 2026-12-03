@@ -377,5 +377,58 @@ class RadarApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/radar").status_code, 401)
 
 
+class FreesoundApiTests(unittest.TestCase):
+    """The endpoint must degrade cleanly when no key is configured."""
+
+    def setUp(self):
+        self.client = main_mod.app.test_client()
+        self._saved = os.environ.pop("FREESOUND_API_KEY", None)
+
+    def tearDown(self):
+        if self._saved is not None:
+            os.environ["FREESOUND_API_KEY"] = self._saved
+
+    def test_requires_auth(self):
+        self.assertEqual(self.client.get("/api/freesound").status_code, 401)
+
+    def test_unconfigured_reports_cleanly(self):
+        d = self.client.get("/api/freesound?q=kick", headers=_auth_header()).get_json()
+        self.assertFalse(d["configured"])
+        self.assertEqual(d["results"], [])
+        self.assertIn("FREESOUND_API_KEY", d.get("message", "") or "")
+
+
+class RescoreTests(unittest.TestCase):
+    """Deterministic quality re-scoring from stored evidence only."""
+
+    def setUp(self):
+        self.db = main_mod.db
+
+    def test_dry_run_writes_nothing(self):
+        # Own row, so this does not depend on test execution order.
+        self.db.insert_finding(source_url="https://ex/rescore-dry", title="Rescore Dry Pack",
+                               description="d", category="Sample Packs",
+                               license="royalty-free", formats="WAV",
+                               sample_count=50, producer="Someone", verified=1)
+        before = self.db.rescore_quality(apply=False)
+        self.assertGreaterEqual(before["changed"], 1)
+        self.assertFalse(before["applied"])
+        rows = self.db.query_findings(q="Rescore Dry Pack", limit=5)
+        self.assertEqual(float(rows[0]["quality_score"] or 0), 0.0)
+
+    def test_apply_then_idempotent(self):
+        self.db.insert_finding(source_url="https://ex/rescore-apply", title="Rescore Apply Pack",
+                               description="d", category="Sample Packs",
+                               license="royalty-free", formats="WAV",
+                               sample_count=120, producer="Someone", verified=1)
+        applied = self.db.rescore_quality(apply=True)
+        self.assertTrue(applied["applied"])
+        rows = self.db.query_findings(q="Rescore Apply Pack", limit=5)
+        self.assertGreater(float(rows[0]["quality_score"] or 0), 0.0)
+        # running again changes nothing
+        again = self.db.rescore_quality(apply=True)
+        self.assertEqual(again["changed"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

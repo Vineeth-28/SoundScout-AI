@@ -678,6 +678,46 @@ class SoundScoutDB:
             hist[idx]["count"] += 1
         return hist
 
+    def rescore_quality(self, apply: bool = False):
+        """Recompute ``quality_score`` from already-stored evidence.
+
+        Uses the same deterministic, evidence-based ``quality_score()`` the
+        pipeline uses — it reads the row's existing relevance/verified/licence/
+        formats/sample_count/royalty_free/producer. Nothing new is inferred and
+        no metadata is invented, so this is safe to run over historical rows.
+
+        Returns a summary; with ``apply=False`` nothing is written.
+        """
+        from app.research.intelligence import quality_score
+        conn = self._get_connection()
+        conn.row_factory = sqlite3.Row
+        rows = [dict(r) for r in conn.execute("SELECT * FROM findings")]
+        changes = []
+        for r in rows:
+            try:
+                old = float(r.get("quality_score") or 0.0)
+            except (TypeError, ValueError):
+                old = 0.0
+            new = quality_score(r)
+            if abs(new - old) > 0.004:
+                changes.append((r["id"], old, new))
+        before = [c[1] for c in changes]
+        after = [c[2] for c in changes]
+        if apply and changes:
+            cur = conn.cursor()
+            cur.executemany("UPDATE findings SET quality_score=? WHERE id=?",
+                            [(new, fid) for fid, _old, new in changes])
+            conn.commit()
+        conn.close()
+        return {
+            "total": len(rows),
+            "changed": len(changes),
+            "applied": bool(apply and changes),
+            "before_avg": round(sum(before) / len(before), 2) if before else 0.0,
+            "after_avg": round(sum(after) / len(after), 2) if after else 0.0,
+            "sample": [{"id": fid, "from": o, "to": n} for fid, o, n in changes[:10]],
+        }
+
     def count_by_creator(self, limit=20):
         """Return [{creator, count}] for findings with a producer, count desc."""
         conn = self._get_connection()

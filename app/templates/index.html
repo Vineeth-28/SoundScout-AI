@@ -202,11 +202,13 @@
                             <div class="btn-row wrap">
                                 <input type="search" id="sound-q" aria-label="Sound search term"
                                        placeholder="search term — e.g. uk garage bass, riddim growl, baile funk percussion">
-                                <button class="btn-run" onclick="openSoundSite('freesound')">Freesound</button>
-                                <button class="btn-soft" onclick="openSoundSite('loopmasters')">Loopmasters</button>
-                                <button class="btn-soft" onclick="openSoundSite('splice')">Splice</button>
-                                <button class="btn-soft" onclick="openSoundSite('looperman')">Looperman</button>
+                                <button class="btn-run" onclick="runFreesoundSearch()">Search sounds (in-app)</button>
+                                <button class="btn-soft" onclick="openSoundSite('freesound')">Freesound ↗</button>
+                                <button class="btn-soft" onclick="openSoundSite('loopmasters')">Loopmasters ↗</button>
+                                <button class="btn-soft" onclick="openSoundSite('splice')">Splice ↗</button>
+                                <button class="btn-soft" onclick="openSoundSite('looperman')">Looperman ↗</button>
                             </div>
+                            <div id="freesound-results" class="fs-results"></div>
                         </div>
                         <div class="card">
                             <div class="row-between">

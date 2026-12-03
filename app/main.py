@@ -360,6 +360,45 @@ def api_search_nl():
                     "findings": ranked[:limit], "count": len(ranked)})
 
 
+@app.route("/api/freesound")
+@requires_auth
+def api_freesound():
+    """In-app Freesound search (free/CC-licensed sounds).
+
+    Read-only search: links to Freesound's own preview MP3s and sound pages.
+    Nothing is downloaded, proxied or stored. With no API key configured the
+    response says so instead of erroring, so the UI degrades cleanly.
+    """
+    try:
+        from app.freesound import FreesoundClient, FreesoundError
+    except Exception as exc:  # noqa: BLE001
+        return jsonify({"configured": False, "results": [], "count": 0,
+                        "message": f"freesound client unavailable: {exc}"}), 500
+
+    client = FreesoundClient()
+    if not client.configured:
+        return jsonify({
+            "configured": False, "results": [], "count": 0,
+            "message": ("No Freesound API key configured. Add FREESOUND_API_KEY to .env "
+                        "(run scripts/freesound_setup.py set-key), then reload."),
+        })
+
+    q = (request.args.get("q") or "").strip()
+    try:
+        limit = int(request.args.get("limit", 12))
+    except ValueError:
+        limit = 12
+    if not q:
+        return jsonify({"configured": True, "results": [], "count": 0})
+    try:
+        results = client.search(q, limit=limit)
+    except FreesoundError as exc:
+        return jsonify({"configured": True, "results": [], "count": 0,
+                        "error": str(exc)}), 502
+    return jsonify({"configured": True, "query": q, "results": results,
+                    "count": len(results)})
+
+
 @app.route("/api/bookmark", methods=["POST"])
 @requires_auth
 def api_bookmark():

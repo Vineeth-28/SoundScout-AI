@@ -148,6 +148,52 @@ function openSoundSite(site) {
     toast('Opening ' + site + (q ? ' for “' + q + '”' : ''));
 }
 
+// ---- in-app Freesound search (free / CC-licensed) ----------------------
+async function runFreesoundSearch() {
+    const q = soundQuery();
+    const out = document.getElementById('freesound-results');
+    if (!out) return;
+    if (!q) { toast('Type a search term first'); return; }
+    out.innerHTML = '<div class="skeleton block"></div>';
+    let d;
+    try { d = await j('/api/freesound?q=' + encodeURIComponent(q) + '&limit=12'); }
+    catch (e) { out.innerHTML = '<p class="muted">Freesound search failed.</p>'; return; }
+    if (!d.configured) {
+        out.innerHTML = '<p class="muted">' + esc(d.message || 'Freesound is not configured.') + '</p>';
+        return;
+    }
+    if (d.error) { out.innerHTML = '<p class="muted">Freesound: ' + esc(d.error) + '</p>'; return; }
+    const list = d.results || [];
+    if (!list.length) {
+        out.innerHTML = '<p class="muted">No sounds found for “' + esc(q) + '”.</p>';
+        return;
+    }
+    out.innerHTML = '<div class="fs-head muted">' + list.length +
+        ' free/CC sound(s) — previews stream from Freesound</div>' +
+        list.map(freesoundCard).join('');
+}
+
+function freesoundCard(r) {
+    const dur = r.duration ? r.duration + 's' : '';
+    const tags = (r.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+    const audio = r.preview
+        ? `<audio controls preload="none" src="${esc(r.preview)}"></audio>` : '';
+    return `<div class="fs-card">
+        <div class="row-between">
+            <h4>${esc(r.name)}</h4>
+            <a class="get-btn" href="${esc(r.page)}" target="_blank" rel="noopener"
+               title="Open the sound page on Freesound">Open ↗</a>
+        </div>
+        <div class="meta">
+            <span class="muted">by ${esc(r.username)}</span>
+            ${dur ? `<span>${esc(dur)}</span>` : ''}
+            <span class="tag lic">${esc(r.license)}</span>
+        </div>
+        ${tags ? `<div class="tags-row">${tags}</div>` : ''}
+        ${audio}
+    </div>`;
+}
+
 // ---- global search + Find Me a Sound ------------------------------------
 function globalSearch(e) {
     if (e) e.preventDefault();
