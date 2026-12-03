@@ -1,0 +1,1 @@
+"""SoundScout AI - Personal Music Research Agent"""
