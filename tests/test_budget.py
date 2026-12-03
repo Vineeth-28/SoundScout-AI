@@ -143,20 +143,20 @@ class SchedulePlanTests(unittest.TestCase):
         base.update(kw)
         return SimpleNamespace(**base)
 
-    def test_weekday_plan_is_15_minutes(self):
+    def test_weekday_plan_is_5_minutes(self):
         # 2026-12-03 is a Thursday.
         rounds, minutes, sat = self.sr._scheduled_plan(
             self._args(), now=dt.datetime(2026, 12, 3, tzinfo=IST))
         self.assertFalse(sat)
-        self.assertEqual(minutes, 15)
+        self.assertEqual(minutes, 5)
         self.assertEqual(rounds, 3)
 
-    def test_saturday_plan_is_60_minutes(self):
+    def test_saturday_plan_is_20_minutes(self):
         # 2026-12-05 is a Saturday.
         rounds, minutes, sat = self.sr._scheduled_plan(
             self._args(), now=dt.datetime(2026, 12, 5, tzinfo=IST))
         self.assertTrue(sat)
-        self.assertEqual(minutes, 60)
+        self.assertEqual(minutes, 20)
         self.assertEqual(rounds, 6)
 
     def test_explicit_override_wins(self):
