@@ -1,5 +1,5 @@
 [Unit]
-Description=SoundScout AI scheduled research (daily 15m / Saturday 60m)
+Description=SoundScout AI scheduled research (daily 5m / Saturday 20m)
 After=network-online.target
 Wants=network-online.target
 

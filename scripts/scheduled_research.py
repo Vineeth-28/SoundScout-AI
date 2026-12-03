@@ -3,7 +3,7 @@
 
 Runs ONE bounded research session — the same single-flight path the dashboard
 uses — then builds the daily report and (optionally) notifies. Intended to be
-invoked by the ``soundscout-research`` systemd timer at midnight IST.
+invoked by the ``soundscout-research`` systemd timer at 02:30 IST.
 
 Guarantees:
 
@@ -49,12 +49,12 @@ VENV_PY = os.path.join(PROJECT_ROOT, ".venv", "bin", "python")
 DEFAULT_DB = os.path.join(PROJECT_ROOT, "soundscout.db")
 LOG_DIR = os.path.join(PROJECT_ROOT, "logs")
 
-# Per-weekday plan. Saturday gets the single 1-hour session that REPLACES the
-# regular 15-minute session (never both). Every other day runs 15 minutes.
+# Per-weekday plan. Saturday gets a single longer session that REPLACES the
+# regular short one (never both). Every other day runs the short session.
 WEEKDAY_ROUNDS = 3
-WEEKDAY_MINUTES = 15
+WEEKDAY_MINUTES = 5
 SATURDAY_ROUNDS = 6
-SATURDAY_MINUTES = 60
+SATURDAY_MINUTES = 20
 
 _LOG_FH = None
 
@@ -76,7 +76,7 @@ def _deadline(start):
 def _scheduled_plan(args, now=None):
     """Resolve (rounds, duration_minutes, is_saturday) for today's scheduled run.
 
-    Saturday runs the single 1-hour session that replaces the 15-minute one.
+    Saturday runs the single longer session that replaces the short one.
     An explicit ``--rounds`` / ``--duration-minutes`` always wins.
     """
     now = now or dt.datetime.now(IST)
@@ -563,7 +563,7 @@ def main():
     ap.add_argument("--rounds", type=int, default=None,
                     help="override rounds (default: 3 daily, 6 on Saturday)")
     ap.add_argument("--duration-minutes", type=float, default=None,
-                    help="override duration (default: 15 daily, 60 on Saturday)")
+                    help="override duration (default: 5 daily, 20 on Saturday)")
     ap.add_argument("--categories", default="", help="comma-separated genres/resource types")
     ap.add_argument("--max-results", type=int, default=12)
     ap.add_argument("--max-pages", type=int, default=8)
