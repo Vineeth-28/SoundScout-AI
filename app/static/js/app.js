@@ -377,7 +377,7 @@ async function refreshStatus() {
     setText('kpi-bookmarked', totals.bookmarked ?? 0);
 
     document.getElementById('schedule').textContent =
-        s.scheduled ? (s.next_run_at || '-') : 'Daily 00:00 IST';
+        s.scheduled ? (s.next_run_at || '-') : 'Daily 02:30 IST';
     const prog = s.progress || 'idle';
     const det = (s.detail && s.detail !== prog) ? ' — ' + s.detail : '';
     document.getElementById('progress').textContent = prog + det;
@@ -393,6 +393,16 @@ async function refreshStatus() {
     } else {
         runBtn.disabled = false;
         stopBtn.disabled = true;
+    }
+
+    // Top-bar "Search Now" mirrors the session state (disabled while running
+    // so a second search can never be triggered from the button).
+    const nowBtn = document.getElementById('search-now-btn');
+    const nowLabel = document.getElementById('search-now-label');
+    if (nowBtn) {
+        nowBtn.disabled = running;
+        nowBtn.classList.toggle('is-running', running);
+        if (nowLabel) nowLabel.textContent = running ? 'Searching…' : 'Search Now';
     }
 
     const eb = document.getElementById('error-box');
@@ -1223,8 +1233,18 @@ async function loadReports() {
 }
 
 // ------------------------------------------------------------- trigger
-async function startSession() {
+// Top-bar "Search Now": runs the SAME bounded session as the Overview
+// "Start research" button, using the configured settings. Nothing runs on
+// page load — only on this explicit click.
+function searchNow() {
+    startSession(true);
+}
+
+async function startSession(fromBar) {
     const msg = document.getElementById('run-msg');
+    // Never start a second search while one is already running.
+    const nowBtn = document.getElementById('search-now-btn');
+    if (nowBtn && nowBtn.disabled) return;
     const payload = {
         rounds: parseInt(document.getElementById('cfg-rounds').value, 10) || 3,
         duration_minutes: parseFloat(document.getElementById('cfg-duration').value) || 15,
@@ -1236,6 +1256,7 @@ async function startSession() {
     if (!confirm(`Start a research session?\n\nRounds: ${payload.rounds}\n` +
                  `Max duration: ${payload.duration_minutes} min\nCategories: ${cats}`)) return;
     document.getElementById('run-btn').disabled = true;
+    if (nowBtn) nowBtn.disabled = true;
     msg.textContent = 'starting…';
     try {
         const r = await fetch(apiUrl('/api/run'), {
@@ -1245,11 +1266,19 @@ async function startSession() {
         });
         const d = await r.json();
         msg.textContent = d.message || (r.ok ? 'started' : 'failed');
-        if (r.ok) { POLL_MS = 2000; schedulePoll(); refreshStatus(); }
-        else { document.getElementById('run-btn').disabled = false; }
+        if (r.ok) {
+            if (fromBar) toast('Search started — ' + (d.message || 'running'));
+            POLL_MS = 2000; schedulePoll(); refreshStatus();
+        } else {
+            if (fromBar) toast('Search not started: ' + (d.message || 'failed'));
+            document.getElementById('run-btn').disabled = false;
+            if (nowBtn) nowBtn.disabled = false;
+        }
     } catch (e) {
         msg.textContent = 'error: ' + e.message;
+        if (fromBar) toast('Search error: ' + e.message);
         document.getElementById('run-btn').disabled = false;
+        if (nowBtn) nowBtn.disabled = false;
     }
 }
 

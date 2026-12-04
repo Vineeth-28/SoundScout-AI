@@ -10,7 +10,7 @@ EnvironmentFile=/opt/soundscout-ai/.env
 Environment=DASHBOARD_PORT=8000
 Environment=DASHBOARD_HOST=127.0.0.1
 ExecStart=/opt/soundscout-ai/.venv/bin/python /opt/soundscout-ai/scripts/dashboard_server.py
-Restart=on-failure
+Restart=always
 RestartSec=5
 
 [Install]

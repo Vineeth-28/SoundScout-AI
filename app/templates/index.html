@@ -64,6 +64,10 @@
                 <div class="topbar-right">
                     <div class="pill" id="status-pill" title="Live research status">Idle</div>
                     <div class="pill budget-pill" id="budget-pill" title="Weekly API budget">₹—</div>
+                    <button class="btn-run search-now" id="search-now-btn" onclick="searchNow()"
+                            title="Run a research session now using your configured settings">
+                        <svg class="ic"><use href="#i-search"/></svg><span id="search-now-label">Search Now</span>
+                    </button>
                     <button class="btn-find" onclick="openFind()"><svg class="ic"><use href="#i-spark"/></svg><span>Find Me a Sound</span></button>
                     <button class="icon-btn" data-view="settings" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg></button>
                 </div>
@@ -115,7 +119,7 @@
                                     <div><span class="lbl">Rejected</span><span id="rejected">0</span></div>
                                     <div><span class="lbl">Started</span><span id="started">-</span></div>
                                     <div><span class="lbl">Elapsed</span><span id="elapsed">-</span></div>
-                                    <div><span class="lbl">Schedule</span><span id="schedule">Daily 00:00 IST</span></div>
+                                    <div><span class="lbl">Schedule</span><span id="schedule">Daily 02:30 IST</span></div>
                                     <div class="span-2"><span class="lbl">Topic</span><span id="topic">-</span></div>
                                 </div>
                             </details>
@@ -154,8 +158,9 @@
                                 <h2>Start a research session</h2>
                                 <button class="ghost" id="start-toggle" onclick="toggleStart()" aria-expanded="false">Configure</button>
                             </div>
-                            <p class="muted">Research runs only when you start it here. Automatic runs are
-                               scheduled at 00:00 IST (15 min; 60 min on Saturday).</p>
+                            <p class="muted">Research runs only when you click <strong>Search Now</strong> (top bar)
+                               or <strong>Start research</strong> below. Scheduled runs are daily at
+                               02:30 IST (5 min; 20 min on Saturday).</p>
                             <div id="start-body" style="display:none;">
                                 <div class="config-grid">
                                     <label class="field">Rounds <input type="number" id="cfg-rounds" min="1" max="20" value="3"></label>
